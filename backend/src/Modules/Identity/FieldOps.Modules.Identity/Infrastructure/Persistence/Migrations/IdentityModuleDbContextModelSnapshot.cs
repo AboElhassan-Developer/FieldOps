@@ -48,6 +48,36 @@ namespace FieldOps.Modules.Identity.Infrastructure.Persistence.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("Roles", "identity");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0193b5a0-0000-7000-8000-000000000001"),
+                            ConcurrencyStamp = "0193b5a0-0000-7000-8000-000000000001",
+                            Name = "PlatformAdmin",
+                            NormalizedName = "PLATFORMADMIN"
+                        },
+                        new
+                        {
+                            Id = new Guid("0193b5a0-0000-7000-8000-000000000002"),
+                            ConcurrencyStamp = "0193b5a0-0000-7000-8000-000000000002",
+                            Name = "TenantAdmin",
+                            NormalizedName = "TENANTADMIN"
+                        },
+                        new
+                        {
+                            Id = new Guid("0193b5a0-0000-7000-8000-000000000003"),
+                            ConcurrencyStamp = "0193b5a0-0000-7000-8000-000000000003",
+                            Name = "Dispatcher",
+                            NormalizedName = "DISPATCHER"
+                        },
+                        new
+                        {
+                            Id = new Guid("0193b5a0-0000-7000-8000-000000000004"),
+                            ConcurrencyStamp = "0193b5a0-0000-7000-8000-000000000004",
+                            Name = "Technician",
+                            NormalizedName = "TECHNICIAN"
+                        });
                 });
 
             modelBuilder.Entity("FieldOps.Modules.Identity.Domain.Tenant", b =>

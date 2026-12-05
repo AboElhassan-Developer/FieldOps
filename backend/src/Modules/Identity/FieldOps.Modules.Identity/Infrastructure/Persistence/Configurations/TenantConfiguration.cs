@@ -14,7 +14,7 @@ internal sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.HasKey(t => t.Id);
         builder.Property(t => t.Id).ValueGeneratedNever();
 
-        builder.Property(t => t.Name).HasMaxLength(200).IsRequired();
+        builder.Property(t => t.Name).HasMaxLength(Tenant.NameMaxLength).IsRequired();
         builder.Property(t => t.TimeZone).HasMaxLength(64).IsRequired();
         builder.Property(t => t.DefaultLanguage).HasMaxLength(5).IsRequired();
         builder.Property(t => t.Currency).HasMaxLength(3).IsFixedLength().IsRequired();

@@ -1,9 +1,49 @@
+using FieldOps.SharedKernel.Globalization;
+
 namespace FieldOps.Modules.Identity.Domain;
 
 public sealed class Tenant
 {
+    public const int NameMaxLength = 200;
+    public const string DefaultInvoicePrefix = "INV";
+
     private Tenant()
     {
+    }
+
+    /// <summary>
+    /// Creates an active tenant. Tax rate starts at zero and the invoice prefix at
+    /// <see cref="DefaultInvoicePrefix"/>; both are changed later in the tenant settings.
+    /// </summary>
+    public static Tenant Register(string name, string timeZone, string defaultLanguage, string currency)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(name.Trim().Length, NameMaxLength, nameof(name));
+
+        if (!IsoCodes.IsIanaTimeZone(timeZone))
+        {
+            throw new ArgumentException($"'{timeZone}' is not a supported IANA time zone.", nameof(timeZone));
+        }
+
+        if (!SupportedLanguages.IsSupported(defaultLanguage))
+        {
+            throw new ArgumentException($"'{defaultLanguage}' is not a supported language.", nameof(defaultLanguage));
+        }
+
+        if (!IsoCodes.IsCurrencyCode(currency))
+        {
+            throw new ArgumentException($"'{currency}' is not an ISO 4217 currency code.", nameof(currency));
+        }
+
+        return new Tenant
+        {
+            Name = name.Trim(),
+            TimeZone = timeZone,
+            DefaultLanguage = defaultLanguage,
+            Currency = currency,
+            TaxRate = 0m,
+            InvoicePrefix = DefaultInvoicePrefix,
+        };
     }
 
     public Guid Id { get; private set; } = Guid.CreateVersion7();
