@@ -54,6 +54,9 @@ public sealed class FieldOpsApiFactory : WebApplicationFactory<Program>, IAsyncL
             new Dictionary<string, string?>
             {
                 [$"ConnectionStrings:{IdentityModule.ConnectionStringName}"] = ConnectionString,
+
+                // All tests share one client address; the limit itself is tested with a dedicated host.
+                ["RateLimiting:Registration:PermitLimit"] = "1000",
             }));
 
         // Test-only controllers and validators (e.g. the API conventions probe).

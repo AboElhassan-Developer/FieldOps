@@ -1,6 +1,7 @@
 using FieldOps.SharedKernel.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FieldOps.SharedKernel.Web;
 
@@ -21,9 +22,28 @@ public abstract class ApiControllerBase : ControllerBase
             _ => throw new ArgumentOutOfRangeException(nameof(error), error.Kind, "Unsupported error kind."),
         };
 
-        var problem = ProblemDetailsFactory.CreateProblemDetails(HttpContext, statusCode, detail: error.Message);
+        // Field errors use the same response shape as request validation errors.
+        var problem = error.FieldErrors.Count > 0
+            ? ProblemDetailsFactory.CreateValidationProblemDetails(
+                HttpContext, ToModelState(error.FieldErrors), statusCode, detail: error.Message)
+            : ProblemDetailsFactory.CreateProblemDetails(HttpContext, statusCode, detail: error.Message);
+
         problem.Extensions[ErrorCodes.ExtensionKey] = error.Code;
 
         return new ObjectResult(problem) { StatusCode = statusCode };
+    }
+
+    private static ModelStateDictionary ToModelState(IReadOnlyDictionary<string, string[]> fieldErrors)
+    {
+        var modelState = new ModelStateDictionary();
+        foreach (var (field, messages) in fieldErrors)
+        {
+            foreach (var message in messages)
+            {
+                modelState.AddModelError(field, message);
+            }
+        }
+
+        return modelState;
     }
 }

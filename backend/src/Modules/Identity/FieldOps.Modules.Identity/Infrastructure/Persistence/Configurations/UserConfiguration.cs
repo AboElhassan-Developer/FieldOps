@@ -10,7 +10,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.Property(u => u.Id).ValueGeneratedNever();
 
-        builder.Property(u => u.FullName).HasMaxLength(200).IsRequired();
+        builder.Property(u => u.FullName).HasMaxLength(User.FullNameMaxLength).IsRequired();
         builder.Property(u => u.PreferredLanguage).HasMaxLength(5).IsRequired();
 
         // Email addresses are unique across the whole platform (US-01),

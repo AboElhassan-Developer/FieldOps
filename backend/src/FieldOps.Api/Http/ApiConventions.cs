@@ -1,7 +1,10 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using FieldOps.SharedKernel.Web;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 
 namespace FieldOps.Api.Http;
 
@@ -17,6 +20,11 @@ internal static class ApiConventions
             {
                 options.Conventions.Add(new RouteTokenTransformerConvention(new KebabCaseParameterTransformer()));
                 options.Filters.Add<ValidationFilter>();
+
+                // FluentValidation is the single place for request rules (including required fields),
+                // and model binding errors are keyed by JSON property names, like validation errors.
+                options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+                options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
             })
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -31,6 +39,22 @@ internal static class ApiConventions
                     ? ErrorCodes.ValidationFailed
                     : ErrorCodeFor(problem.Status);
             }
+        });
+
+        // Rejected requests get an empty 429, which status code pages turn into ProblemDetails.
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.OnRejected = (context, _) =>
+            {
+                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                {
+                    context.HttpContext.Response.Headers.RetryAfter =
+                        ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+                }
+
+                return ValueTask.CompletedTask;
+            };
         });
 
         return services;

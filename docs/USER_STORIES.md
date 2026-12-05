@@ -14,6 +14,7 @@ All stories implicitly require that users only ever see and change data belongin
 
 - Registration creates a tenant and its first user with the Tenant Admin role, in a single transaction.
 - Company name and admin email are required; the email must be unique across the platform.
+- Registration also sets the company's time zone, currency and default language; tax rate and invoice prefix start with defaults and are changed in the tenant settings (US-30).
 - Password must meet the password policy (min. 8 characters, upper, lower, digit).
 - On success, the admin can sign in immediately.
 - Registration is rate-limited per client IP to prevent abuse.
