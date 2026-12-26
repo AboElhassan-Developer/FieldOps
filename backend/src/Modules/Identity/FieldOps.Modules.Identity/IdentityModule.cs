@@ -62,6 +62,7 @@ public static class IdentityModule
         services.AddValidatorsFromAssembly(AssemblyReference.Assembly, includeInternalTypes: true);
         services.AddScoped<TenantRegistrationService>();
         services.AddScoped<LoginService>();
+        services.AddScoped<SessionService>();
         services.AddScoped<UserProfileService>();
 
         AddRateLimitPolicy(services, IdentityRateLimitPolicies.Registration, "RateLimiting:Registration", 5, TimeSpan.FromHours(1));
@@ -78,6 +79,11 @@ public static class IdentityModule
             .ValidateOnStart();
 
         services.AddSingleton<AccessTokenIssuer>();
+
+        services.AddOptions<RefreshTokenOptions>()
+            .BindConfiguration(RefreshTokenOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();

@@ -7,16 +7,14 @@ using Microsoft.Extensions.Logging;
 
 namespace FieldOps.Modules.Identity.Application.Authentication;
 
-/// <summary>Signs a user in with email and password and issues an access token (US-02).</summary>
+/// <summary>Signs a user in with email and password and starts a session (US-02).</summary>
 public sealed partial class LoginService(
     UserManager<User> userManager,
     IdentityModuleDbContext dbContext,
-    AccessTokenIssuer tokenIssuer,
+    SessionService sessions,
     ILogger<LoginService> logger)
 {
-    private const string TokenType = "Bearer";
-
-    public async Task<Result<LoginResponse>> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
+    public async Task<Result<SessionTokens>> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -59,11 +57,10 @@ public sealed partial class LoginService(
             return LoginErrors.TenantSuspended;
         }
 
-        var roles = await userManager.GetRolesAsync(user);
-        var token = tokenIssuer.Issue(user, roles);
+        var session = await sessions.StartAsync(user, cancellationToken);
 
         LogSignedIn(logger, user.Id);
-        return new LoginResponse(token.Value, TokenType, (int)token.Lifetime.TotalSeconds);
+        return session;
     }
 
     private Task<bool> IsTenantSuspendedAsync(Guid tenantId, CancellationToken cancellationToken) =>

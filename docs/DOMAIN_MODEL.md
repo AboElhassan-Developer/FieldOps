@@ -53,7 +53,8 @@ Roles use Identity roles: `PlatformAdmin`, `TenantAdmin`, `Dispatcher`, `Technic
 | Id, UserId | Owned by the user; not filtered by tenant (Platform Admins have no tenant) |
 | TokenHash | Only a hash is stored, never the raw token |
 | FamilyId | Groups rotated tokens; reuse of an old token revokes the family |
-| ExpiresAt, CreatedAt, RevokedAt | |
+| ExpiresAt, CreatedAt, RevokedAt | Each refresh issues a new token and revokes the old one |
+| SessionExpiresAt | Absolute end of the sign-in session; rotation never extends a token beyond it |
 | ReplacedByTokenId | Set on rotation |
 
 ---
@@ -263,6 +264,7 @@ erDiagram
         string TokenHash
         guid FamilyId
         datetime ExpiresAt
+        datetime SessionExpiresAt
     }
     CUSTOMER {
         guid Id PK
