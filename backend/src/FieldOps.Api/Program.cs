@@ -1,3 +1,4 @@
+using FieldOps.Api.Hosting;
 using FieldOps.Api.Http;
 using FieldOps.Modules.Identity;
 using FieldOps.SharedKernel;
@@ -6,6 +7,8 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddObservability();
+builder.Services.AddTrustedForwardedHeaders();
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddSharedKernel();
@@ -16,12 +19,19 @@ builder.Services.AddIdentityModule();
 
 var app = builder.Build();
 
+app.UseTrustedForwardedHeaders();
+app.UseRequestLogging();
 app.UseApiConventions();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference().AllowAnonymous();
+}
+else
+{
+    // Browsers remember to use HTTPS only for this host.
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();
