@@ -18,6 +18,10 @@ public sealed class HttpContextCurrentUser(IHttpContextAccessor httpContextAcces
         ? id
         : null;
 
+    public Guid? SessionId => Guid.TryParse(Principal?.FindFirstValue(FieldOpsClaimTypes.SessionId), out var id)
+        ? id
+        : null;
+
     public IReadOnlyCollection<string> Roles =>
         Principal?.FindAll(FieldOpsClaimTypes.Role).Select(claim => claim.Value).ToArray() ?? [];
 

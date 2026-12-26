@@ -13,5 +13,8 @@ public interface ICurrentUser
 
     IReadOnlyCollection<string> Roles { get; }
 
+    /// <summary>The sign-in session of the access token; null if the token carries none.</summary>
+    Guid? SessionId { get; }
+
     bool IsInRole(string role);
 }

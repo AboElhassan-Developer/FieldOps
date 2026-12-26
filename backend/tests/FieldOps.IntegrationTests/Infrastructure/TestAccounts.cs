@@ -64,6 +64,19 @@ internal static class TestAccounts
         return client;
     }
 
+    /// <summary>Replaces a temporary password and switches the client to the returned access token.</summary>
+    public static async Task ChangePasswordAsync(
+        HttpClient client, string currentPassword, string newPassword, CancellationToken cancellationToken)
+    {
+        using var response = await client.PostAsJsonAsync(
+            "/api/v1/account/change-password", new { currentPassword, newPassword }, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var login = await response.Content.ReadFromJsonAsync<LoginResponse>(cancellationToken)
+            ?? throw new InvalidOperationException("Change password returned no body.");
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(login.TokenType, login.AccessToken);
+    }
+
     public static Task<HttpResponseMessage> LoginAsync(
         HttpClient client, string email, string password, CancellationToken cancellationToken) =>
         client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, password), cancellationToken);

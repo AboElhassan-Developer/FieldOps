@@ -237,6 +237,8 @@ public sealed class TenantIsolationTests(FieldOpsApiFactory factory) : IAsyncLif
 
         public IReadOnlyCollection<string> Roles => [];
 
+        public Guid? SessionId => null;
+
         public bool IsInRole(string role) => false;
     }
 }

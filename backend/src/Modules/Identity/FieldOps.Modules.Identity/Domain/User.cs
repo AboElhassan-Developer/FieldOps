@@ -90,4 +90,17 @@ public sealed class User : IdentityUser<Guid>, IAuditable
 
     /// <summary>Requires the user to replace a temporary password at the next sign-in.</summary>
     public void RequirePasswordChange() => MustChangePassword = true;
+
+    /// <summary>The user chose their own password; a temporary password no longer applies.</summary>
+    public void PasswordChanged() => MustChangePassword = false;
+
+    public void ChangePreferredLanguage(string language)
+    {
+        if (!SupportedLanguages.IsSupported(language))
+        {
+            throw new ArgumentException($"'{language}' is not a supported language.", nameof(language));
+        }
+
+        PreferredLanguage = language;
+    }
 }

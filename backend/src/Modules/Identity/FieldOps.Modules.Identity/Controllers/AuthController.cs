@@ -94,7 +94,7 @@ public sealed class AuthController : ApiControllerBase
 
     /// <summary>Returns the signed-in user's profile.</summary>
     [HttpGet("me")]
-    [Authorize]
+    [Authorize(Policy = AuthorizationPolicies.AllowPendingPasswordChange)]
     [ProducesResponseType<UserProfileResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
     public async Task<IActionResult> Me([FromServices] UserProfileService profiles, [FromServices] ICurrentUser currentUser)

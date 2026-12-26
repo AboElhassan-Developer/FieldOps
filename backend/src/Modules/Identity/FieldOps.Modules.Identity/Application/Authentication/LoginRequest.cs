@@ -7,7 +7,10 @@ public sealed record LoginRequest(string Email, string Password);
 /// <param name="AccessToken">JWT to send in the <c>Authorization: Bearer</c> header.</param>
 /// <param name="TokenType">Always <c>Bearer</c>.</param>
 /// <param name="ExpiresIn">Access token lifetime in seconds.</param>
-public sealed record LoginResponse(string AccessToken, string TokenType, int ExpiresIn);
+/// <param name="MustChangePassword">
+/// True while the user has a temporary password; only changing it and reading the profile are allowed until then.
+/// </param>
+public sealed record LoginResponse(string AccessToken, string TokenType, int ExpiresIn, bool MustChangePassword);
 
 internal sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
 {

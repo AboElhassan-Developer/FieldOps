@@ -258,6 +258,7 @@ public sealed class TeamManagementTests(FieldOpsApiFactory factory)
         using var firstAdmin = await TestAccounts.SignInNewTenantAdminAsync(factory, CancellationToken);
         var (secondAdminMember, secondAdminEmail) = await CreateMemberAsync(firstAdmin, TeamRole.TenantAdmin);
         using var secondAdmin = await TestAccounts.SignInAsync(factory, secondAdminEmail, TemporaryPassword, CancellationToken);
+        await TestAccounts.ChangePasswordAsync(secondAdmin, TemporaryPassword, "Perm4nentPassword", CancellationToken);
 
         var responses = await Task.WhenAll(
             firstAdmin.Client.PostAsync($"{UsersRoute}/{secondAdminMember.Id}/deactivate", null, CancellationToken),

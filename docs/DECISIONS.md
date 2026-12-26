@@ -210,5 +210,5 @@ All are free and open source.
 
 **Decision:** A fallback authorization policy requires an authenticated user for every request. Public endpoints (registration, sign-in, health checks, development API documentation) opt out explicitly with `AllowAnonymous`. Unknown routes also return `401` to anonymous callers, which avoids revealing which routes exist.
 
-**Consequences:** A missing attribute fails closed, not open, and is caught by tests. Every new public endpoint is a visible, reviewable decision.
+**Consequences:** A missing attribute fails closed, not open, and is caught by tests. Every new public endpoint is a visible, reviewable decision. The default and fallback policies also require that a temporary password has been replaced; role checks therefore use named policies that include the same requirement, since `[Authorize(Roles = ...)]` does not apply the default policy.
 
