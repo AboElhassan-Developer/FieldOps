@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+**/TestResults/
+tests/
+# The image builds with the SDK version of its base image.
+global.json

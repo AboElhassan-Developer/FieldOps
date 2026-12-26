@@ -107,6 +107,15 @@ dotnet test --solution FieldOps.slnx
 
 Integration tests start a disposable SQL Server container through Testcontainers; Docker must be running.
 
+### Run in a container
+
+```bash
+docker build -t fieldops-api backend
+docker run -p 8080:8080 -e ConnectionStrings__FieldOps="<connection string>" -e Jwt__SigningKey="<random value of at least 32 characters>" fieldops-api
+```
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for configuration and the hosted demo.
+
 ---
 
 © 2026 Abo Elhassan Mamdoh. All rights reserved.

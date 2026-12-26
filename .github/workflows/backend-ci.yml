@@ -46,3 +46,16 @@ jobs:
 
       - name: Test
         run: dotnet test --solution FieldOps.slnx --configuration Release --no-build
+
+  container-image:
+    name: Build container image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      # Keeps the Dockerfile working so the API can move to any container host; the image is not pushed.
+      - name: Build image
+        run: docker build --tag fieldops-api:ci backend

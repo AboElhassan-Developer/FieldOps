@@ -212,3 +212,17 @@ All are free and open source.
 
 **Consequences:** A missing attribute fails closed, not open, and is caught by tests. Every new public endpoint is a visible, reviewable decision. The default and fallback policies also require that a temporary password has been replaced; role checks therefore use named policies that include the same requirement, since `[Authorize(Roles = ...)]` does not apply the default policy.
 
+---
+
+## ADR-018: Free Windows hosting for the public demo, with self-registration disabled
+
+**Status:** Accepted
+
+**Context:** The demo must run at zero cost (ADR-011) on .NET 10 with SQL Server. Free options without a payment card are scarce: cloud platforms require a card at sign-up, container hosts offer no free SQL Server, and several ASP.NET hosts offer only time-limited trials. The free plan chosen permits testing and evaluation but not commercial use, production workloads or production processing of personal data, and has no backups or service guarantees.
+
+**Decision:** Host the demo on MonsterASP.NET's free plan (Windows Server and IIS, SQL Server 2025, `runasp.net` subdomain). Run it as an evaluation environment: self-registration is disabled by configuration (`Registration:Enabled = false`, the endpoint then responds 404) and visitors use a seeded demo company with fictitious data. Keep a Dockerfile, built in CI, so the application can move to a container host without changes.
+
+**Alternatives considered:** Open self-registration on the free plan — would collect real visitors' personal data against the plan's terms, with no backups or data processing agreement. Time-limited trials — the demo would disappear after 60 days. Paid hosting — conflicts with ADR-011.
+
+**Consequences:** No real user data is stored on the demo. The demo can be suspended or deleted by the provider without notice; data is recreated from documented steps, and the database is exported manually. Registration remains fully implemented and tested, and enabling it is a configuration change.
+
