@@ -1,8 +1,9 @@
 using FieldOps.SharedKernel.Globalization;
+using FieldOps.SharedKernel.Persistence;
 
 namespace FieldOps.Modules.Identity.Domain;
 
-public sealed class Tenant
+public sealed class Tenant : IAuditable
 {
     public const int NameMaxLength = 200;
     public const string DefaultInvoicePrefix = "INV";
@@ -65,4 +66,13 @@ public sealed class Tenant
     public decimal TaxRate { get; private set; }
 
     public string InvoicePrefix { get; private set; } = string.Empty;
+
+    /// <summary>Registration date.</summary>
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public Guid? CreatedBy { get; private set; }
+
+    public DateTimeOffset? ModifiedAt { get; private set; }
+
+    public Guid? ModifiedBy { get; private set; }
 }

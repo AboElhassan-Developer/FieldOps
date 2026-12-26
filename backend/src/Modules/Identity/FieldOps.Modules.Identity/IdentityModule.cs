@@ -33,8 +33,9 @@ public static class IdentityModule
                     $"Connection string '{ConnectionStringName}' is not configured.");
 
             options.UseSqlServer(connectionString, sql => sql
-                .MigrationsHistoryTable(HistoryRepository.DefaultTableName, IdentityModuleDbContext.Schema)
-                .EnableRetryOnFailure());
+                    .MigrationsHistoryTable(HistoryRepository.DefaultTableName, IdentityModuleDbContext.Schema)
+                    .EnableRetryOnFailure())
+                .AddTenantAndAuditInterceptors(serviceProvider);
         });
 
         services.AddHealthChecks()
@@ -84,9 +85,6 @@ public static class IdentityModule
             .BindConfiguration(RefreshTokenOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
-
-        services.AddHttpContextAccessor();
-        services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 
