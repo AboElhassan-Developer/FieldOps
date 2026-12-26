@@ -19,6 +19,8 @@ public abstract class ApiControllerBase : ControllerBase
             ErrorKind.Validation => StatusCodes.Status400BadRequest,
             ErrorKind.NotFound => StatusCodes.Status404NotFound,
             ErrorKind.Conflict => StatusCodes.Status409Conflict,
+            ErrorKind.Unauthorized => StatusCodes.Status401Unauthorized,
+            ErrorKind.Forbidden => StatusCodes.Status403Forbidden,
             _ => throw new ArgumentOutOfRangeException(nameof(error), error.Kind, "Unsupported error kind."),
         };
 

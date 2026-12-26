@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using FieldOps.SharedKernel.Web;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
@@ -40,6 +41,11 @@ internal static class ApiConventions
                     : ErrorCodeFor(problem.Status);
             }
         });
+
+        // Secure by default: every endpoint requires an authenticated user unless it explicitly allows
+        // anonymous access, so a forgotten [Authorize] attribute can never expose an endpoint.
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         // Rejected requests get an empty 429, which status code pages turn into ProblemDetails.
         services.AddRateLimiter(options =>

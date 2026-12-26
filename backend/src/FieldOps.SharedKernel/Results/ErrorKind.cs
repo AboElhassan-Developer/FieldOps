@@ -11,4 +11,10 @@ public enum ErrorKind
 
     /// <summary>The request conflicts with the current state, e.g. a duplicate (409).</summary>
     Conflict,
+
+    /// <summary>The caller could not be authenticated, e.g. invalid credentials (401).</summary>
+    Unauthorized,
+
+    /// <summary>The caller is known but not allowed to perform the action (403).</summary>
+    Forbidden,
 }

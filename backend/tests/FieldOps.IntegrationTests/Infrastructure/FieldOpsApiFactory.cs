@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FieldOps.IntegrationTests.Infrastructure;
 using FieldOps.Modules.Identity;
 using FluentValidation;
@@ -24,6 +25,12 @@ public sealed class FieldOpsApiFactory : WebApplicationFactory<Program>, IAsyncL
     private const string SqlServerImage = "mcr.microsoft.com/mssql/server:2025-latest";
 
     private readonly MsSqlContainer _sqlServer = new MsSqlBuilder(SqlServerImage).Build();
+
+    /// <summary>Random signing key for this test run; tests use it to craft expired or foreign tokens.</summary>
+    public string JwtSigningKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+
+    public const string JwtIssuer = "FieldOps";
+    public const string JwtAudience = "FieldOps";
 
     private string ConnectionString => new SqlConnectionStringBuilder(_sqlServer.GetConnectionString())
     {
@@ -55,8 +62,13 @@ public sealed class FieldOpsApiFactory : WebApplicationFactory<Program>, IAsyncL
             {
                 [$"ConnectionStrings:{IdentityModule.ConnectionStringName}"] = ConnectionString,
 
-                // All tests share one client address; the limit itself is tested with a dedicated host.
+                ["Jwt:Issuer"] = JwtIssuer,
+                ["Jwt:Audience"] = JwtAudience,
+                ["Jwt:SigningKey"] = JwtSigningKey,
+
+                // All tests share one client address; the limits themselves are tested with dedicated hosts.
                 ["RateLimiting:Registration:PermitLimit"] = "1000",
+                ["RateLimiting:Login:PermitLimit"] = "1000",
             }));
 
         // Test-only controllers and validators (e.g. the API conventions probe).
