@@ -3,7 +3,6 @@ using FieldOps.Modules.Identity.Domain;
 using FieldOps.Modules.Identity.Infrastructure.Persistence;
 using FieldOps.SharedKernel.Persistence;
 using FieldOps.SharedKernel.Results;
-using FieldOps.SharedKernel.Web;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -59,7 +58,7 @@ public sealed partial class TenantRegistrationService(
         var created = await userManager.CreateAsync(user, request.Password);
         if (!created.Succeeded)
         {
-            return ToError(created);
+            return IdentityResultErrors.ToError(created, passwordField: "password");
         }
 
         var roleAssigned = await userManager.AddToRoleAsync(user, IdentityRoles.TenantAdmin);
@@ -70,22 +69,6 @@ public sealed partial class TenantRegistrationService(
         }
 
         return new RegisterTenantResponse(tenant.Id, user.Id);
-    }
-
-    private static Error ToError(IdentityResult result)
-    {
-        if (result.Errors.Any(error => error.Code is
-                nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)))
-        {
-            return RegistrationErrors.EmailAlreadyRegistered;
-        }
-
-        // Password policy errors belong to the password field; the rest (e.g. invalid user name) to the email.
-        var fieldErrors = result.Errors
-            .GroupBy(error => error.Code.StartsWith("Password", StringComparison.Ordinal) ? "password" : "email")
-            .ToDictionary(group => group.Key, group => group.Select(error => error.Description).ToArray());
-
-        return Error.Validation(ErrorCodes.ValidationFailed, "One or more validation errors occurred.", fieldErrors);
     }
 
     private static string Describe(IdentityResult result) =>

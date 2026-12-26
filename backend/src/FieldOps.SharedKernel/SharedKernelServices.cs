@@ -1,5 +1,7 @@
+using FieldOps.SharedKernel.Paging;
 using FieldOps.SharedKernel.Persistence;
 using FieldOps.SharedKernel.Security;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +17,7 @@ public static class SharedKernelServices
         services.AddScoped<ITenantContext, CurrentUserTenantContext>();
         services.AddScoped<TenantSaveChangesInterceptor>();
         services.AddScoped<AuditSaveChangesInterceptor>();
+        services.AddSingleton<IValidator<PageRequest>, PageRequestValidator>();
         return services;
     }
 
