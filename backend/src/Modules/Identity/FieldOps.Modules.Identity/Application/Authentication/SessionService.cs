@@ -144,6 +144,15 @@ public sealed partial class SessionService(
         }
     }
 
+    /// <summary>Ends every session of the user, e.g. after deactivation or a password reset.</summary>
+    public Task<int> EndAllForUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow();
+        return dbContext.RefreshTokens
+            .Where(token => token.UserId == userId && token.RevokedAt == null)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.RevokedAt, now), cancellationToken);
+    }
+
     private async Task<Error?> GetAccessErrorAsync(User user, CancellationToken cancellationToken)
     {
         if (!user.IsActive)

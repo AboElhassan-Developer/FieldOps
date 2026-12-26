@@ -61,7 +61,8 @@ A module references only its own contracts and the shared kernel; to use another
 - **Module boundaries:** modules communicate through public contracts and domain events only; architecture tests enforce this.
 - **Multi-tenancy:** shared database; every tenant-owned row has a `TenantId`; EF Core global query filters scope all queries to the current tenant resolved from the authenticated user (see [Tenant isolation and auditing](#tenant-isolation-and-auditing)).
 - **Extensibility:** postponed features (inventory, branches, payment providers, notification channels) are added as new modules or implementations without rewriting existing ones.
-- **API:** RESTful, versioned from the start (`/api/v1`), errors returned as RFC 9457 ProblemDetails with stable error codes.
+- **API:** RESTful, versioned from the start (`/api/v1`), errors returned as RFC 9457 ProblemDetails with stable error codes. List endpoints are paged (`?page=1&pageSize=20`, at most 100) and return `items`, `page`, `pageSize` and `totalCount`.
+- **Sessions:** access tokens are short-lived (15 minutes) and stateless. Deactivating a user or resetting their password ends their sessions immediately, but an access token already issued stays valid until it expires; role changes apply from the next token refresh.
 - **Localization:** UI text and API error messages support Arabic and English; business data is stored as entered.
 - **Time:** all timestamps stored in UTC (`DateTimeOffset`).
 

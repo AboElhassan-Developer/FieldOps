@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using FieldOps.Modules.Identity.Application.Authentication;
 using FieldOps.Modules.Identity.Application.Registration;
+using FieldOps.Modules.Identity.Application.Team;
 using FieldOps.Modules.Identity.Domain;
 using FieldOps.Modules.Identity.Infrastructure.Persistence;
 using FieldOps.Modules.Identity.Infrastructure.RateLimiting;
@@ -64,6 +65,7 @@ public static class IdentityModule
         services.AddScoped<TenantRegistrationService>();
         services.AddScoped<LoginService>();
         services.AddScoped<SessionService>();
+        services.AddScoped<TeamService>();
         services.AddScoped<UserProfileService>();
 
         AddRateLimitPolicy(services, IdentityRateLimitPolicies.Registration, "RateLimiting:Registration", 5, TimeSpan.FromHours(1));
