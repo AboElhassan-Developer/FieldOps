@@ -10,6 +10,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Serilog.Core;
 using Testcontainers.MsSql;
 
 [assembly: AssemblyFixture(typeof(FieldOpsApiFactory))]
@@ -28,6 +29,9 @@ public sealed class FieldOpsApiFactory : WebApplicationFactory<Program>, IAsyncL
 
     /// <summary>Random signing key for this test run; tests use it to craft expired or foreign tokens.</summary>
     public string JwtSigningKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+
+    /// <summary>Every log event the application writes during the test run.</summary>
+    public CollectingLogSink Logs { get; } = new();
 
     public const string JwtIssuer = "FieldOps";
     public const string JwtAudience = "FieldOps";
@@ -77,6 +81,8 @@ public sealed class FieldOpsApiFactory : WebApplicationFactory<Program>, IAsyncL
         {
             services.AddControllers().AddApplicationPart(typeof(FieldOpsApiFactory).Assembly);
             services.AddValidatorsFromAssemblyContaining<FieldOpsApiFactory>();
+            services.AddSingleton<ILogEventSink>(Logs);
+            services.AddTransient<IStartupFilter, LoopbackRemoteAddressStartupFilter>();
         });
     }
 }
