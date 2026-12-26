@@ -83,8 +83,10 @@ All commands run from the `backend/` folder.
 # 1. Restore the local .NET tools (dotnet-ef)
 dotnet tool restore
 
-# 2. Store the database connection string outside the repository (user secrets)
+# 2. Store secrets outside the repository (user secrets): the database connection string
+#    and the access token signing key (a random value of at least 32 characters)
 dotnet user-secrets set "ConnectionStrings:FieldOps" "Server=<your-server>;Database=FieldOps;Trusted_Connection=True;TrustServerCertificate=True" --project src/FieldOps.Api
+dotnet user-secrets set "Jwt:SigningKey" "<random-value-of-at-least-32-characters>" --project src/FieldOps.Api
 
 # 3. Create or update the database schema
 dotnet ef database update --project src/Modules/Identity/FieldOps.Modules.Identity --startup-project src/FieldOps.Api --context IdentityModuleDbContext
@@ -95,7 +97,7 @@ dotnet run --project src/FieldOps.Api
 
 Health endpoints: `/health/live` (process is running) and `/health/ready` (database reachable).
 
-In the Development environment, interactive API documentation is available at `/scalar`.
+In the Development environment, interactive API documentation is available at `/scalar`. Sign in with `POST /api/v1/auth/login` and use the returned access token with the **Bearer** authentication option.
 
 ### Run the tests
 

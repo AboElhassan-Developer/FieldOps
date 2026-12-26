@@ -1,6 +1,7 @@
 using FieldOps.SharedKernel.Results;
 using FieldOps.SharedKernel.Web;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FieldOps.IntegrationTests.ApiConventions;
@@ -9,6 +10,7 @@ namespace FieldOps.IntegrationTests.ApiConventions;
 /// Test-only endpoints that exercise the API conventions. Registered by the test host only;
 /// never part of the application.
 /// </summary>
+[AllowAnonymous]
 [Route(ApiRoutes.V1 + "/[controller]")]
 public sealed class ConventionsProbeController : ApiControllerBase
 {

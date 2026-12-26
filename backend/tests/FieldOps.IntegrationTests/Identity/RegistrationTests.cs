@@ -17,12 +17,11 @@ namespace FieldOps.IntegrationTests.Identity;
 public sealed class RegistrationTests(FieldOpsApiFactory factory)
 {
     private const string RegisterRoute = "/api/v1/auth/register";
-    private const string ValidPassword = "Str0ngPassword";
 
     [Fact]
     public async Task Register_WithValidRequest_CreatesTenantAndTenantAdmin()
     {
-        var request = NewRequest();
+        var request = TestAccounts.NewRegistration();
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(RegisterRoute, request, CancellationToken);
@@ -56,8 +55,8 @@ public sealed class RegistrationTests(FieldOpsApiFactory factory)
     [Fact]
     public async Task Register_WithEmailAlreadyRegisteredInDifferentCase_ReturnsConflictAndStoresNothing()
     {
-        var first = NewRequest();
-        var second = NewRequest() with { Email = first.Email.ToUpperInvariant() };
+        var first = TestAccounts.NewRegistration();
+        var second = TestAccounts.NewRegistration() with { Email = first.Email.ToUpperInvariant() };
         using var client = factory.CreateClient();
         using var firstResponse = await client.PostAsJsonAsync(RegisterRoute, first, CancellationToken);
         Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
@@ -72,7 +71,7 @@ public sealed class RegistrationTests(FieldOpsApiFactory factory)
     [Fact]
     public async Task Register_WithWeakPassword_ReturnsPasswordErrorsAndStoresNothing()
     {
-        var request = NewRequest() with { Password = "password" };
+        var request = TestAccounts.NewRegistration() with { Password = "password" };
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(RegisterRoute, request, CancellationToken);
@@ -93,7 +92,7 @@ public sealed class RegistrationTests(FieldOpsApiFactory factory)
         {
             fullName = "Owner",
             email = "not-an-email",
-            password = ValidPassword,
+            password = TestAccounts.Password,
             timeZone = "Egypt Standard Time",
             currency = "XYZ",
             defaultLanguage = "fr",
@@ -112,8 +111,8 @@ public sealed class RegistrationTests(FieldOpsApiFactory factory)
     [Fact]
     public async Task Register_ConcurrentRequestsWithSameEmail_CreatesOnlyOneAccount()
     {
-        var first = NewRequest();
-        var second = NewRequest() with { Email = first.Email };
+        var first = TestAccounts.NewRegistration();
+        var second = TestAccounts.NewRegistration() with { Email = first.Email };
         using var client = factory.CreateClient();
 
         var responses = await Task.WhenAll(
@@ -158,19 +157,6 @@ public sealed class RegistrationTests(FieldOpsApiFactory factory)
     }
 
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
-
-    private static RegisterTenantRequest NewRequest()
-    {
-        var id = Guid.NewGuid().ToString("N");
-        return new RegisterTenantRequest(
-            CompanyName: $"Company {id}",
-            FullName: "Company Owner",
-            Email: $"owner.{id}@example.com",
-            Password: ValidPassword,
-            TimeZone: "Africa/Cairo",
-            Currency: "EGP",
-            DefaultLanguage: "en");
-    }
 
     private async Task<int> CountTenantsAsync(string companyName)
     {

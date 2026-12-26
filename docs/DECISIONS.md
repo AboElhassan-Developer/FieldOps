@@ -199,3 +199,16 @@ All are free and open source.
 **Alternatives considered:** Domain exceptions mapped by a global handler — less code at call sites, but failures are invisible in signatures. Third-party result libraries — not needed for a type this small.
 
 **Consequences:** Failure paths are explicit and testable; every error response has the same shape and a stable `code` that clients can rely on and translate.
+
+---
+
+## ADR-017: Endpoints require authentication by default
+
+**Status:** Accepted
+
+**Context:** Every business endpoint must be protected. Relying on each controller to declare `[Authorize]` means a single forgotten attribute exposes data.
+
+**Decision:** A fallback authorization policy requires an authenticated user for every request. Public endpoints (registration, sign-in, health checks, development API documentation) opt out explicitly with `AllowAnonymous`. Unknown routes also return `401` to anonymous callers, which avoids revealing which routes exist.
+
+**Consequences:** A missing attribute fails closed, not open, and is caught by tests. Every new public endpoint is a visible, reviewable decision.
+

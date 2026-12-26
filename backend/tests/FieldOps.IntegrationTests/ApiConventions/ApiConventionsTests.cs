@@ -81,9 +81,10 @@ public sealed class ApiConventionsTests(FieldOpsApiFactory factory)
     }
 
     [Fact]
-    public async Task UnknownRoute_ReturnsNotFoundProblem()
+    public async Task UnknownRoute_ForSignedInUser_ReturnsNotFoundProblem()
     {
-        using var client = factory.CreateClient();
+        // Anonymous callers get 401 for unknown routes too (see AuthenticationTests), so sign in first.
+        using var client = await TestAccounts.CreateSignedInClientAsync(factory, TestContext.Current.CancellationToken);
 
         using var response = await client.GetAsync("/api/v1/does-not-exist", TestContext.Current.CancellationToken);
 
