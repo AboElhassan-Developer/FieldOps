@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton(TimeProvider.System);
 
+builder.Services.AddSharedKernel();
 builder.Services.AddApiConventions();
 builder.Services.AddOpenApi(options => options.AddBearerSecurityScheme());
 

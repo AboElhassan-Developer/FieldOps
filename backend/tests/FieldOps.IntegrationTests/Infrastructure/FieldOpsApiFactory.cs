@@ -32,10 +32,11 @@ public sealed class FieldOpsApiFactory : WebApplicationFactory<Program>, IAsyncL
     public const string JwtIssuer = "FieldOps";
     public const string JwtAudience = "FieldOps";
 
-    private string ConnectionString => new SqlConnectionStringBuilder(_sqlServer.GetConnectionString())
-    {
-        InitialCatalog = "FieldOps",
-    }.ConnectionString;
+    private string ConnectionString => GetConnectionString("FieldOps");
+
+    /// <summary>Connection string for a database in the shared test container.</summary>
+    public string GetConnectionString(string database) =>
+        new SqlConnectionStringBuilder(_sqlServer.GetConnectionString()) { InitialCatalog = database }.ConnectionString;
 
     public async ValueTask InitializeAsync()
     {

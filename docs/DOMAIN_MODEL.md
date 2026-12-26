@@ -34,6 +34,7 @@ Requirements are in [USER_STORIES.md](USER_STORIES.md).
 | Currency | ISO 4217, e.g. `EGP` |
 | TaxRate | e.g. `0.1400` |
 | InvoicePrefix | e.g. `INV` |
+| CreatedAt, CreatedBy, ModifiedAt, ModifiedBy | Audit columns; `CreatedAt` is the registration date |
 
 ### User *(ASP.NET Core Identity user, extended)*
 | Field | Notes |
@@ -44,6 +45,7 @@ Requirements are in [USER_STORIES.md](USER_STORIES.md).
 | IsActive | Deactivated users cannot sign in |
 | PreferredLanguage | `en`, `ar` |
 | MustChangePassword | Set when created with a temporary password |
+| CreatedAt, CreatedBy, ModifiedAt, ModifiedBy | Audit columns; `CreatedBy` is null for self-registered company owners |
 
 Roles use Identity roles: `PlatformAdmin`, `TenantAdmin`, `Dispatcher`, `Technician`. One role per user in the MVP.
 

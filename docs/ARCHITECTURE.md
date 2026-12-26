@@ -49,7 +49,7 @@ backend/
 └── tests/
     ├── FieldOps.ArchitectureTests/
     ├── FieldOps.UnitTests/          (planned)
-    └── FieldOps.IntegrationTests/   (planned)
+    └── FieldOps.IntegrationTests/
 frontend/   (Angular, planned)
 ```
 
@@ -59,10 +59,28 @@ A module references only its own contracts and the shared kernel; to use another
 ## Key principles
 
 - **Module boundaries:** modules communicate through public contracts and domain events only; architecture tests enforce this.
-- **Multi-tenancy:** shared database; every tenant-owned row has a `TenantId`; EF Core global query filters scope all queries to the current tenant resolved from the authenticated user.
+- **Multi-tenancy:** shared database; every tenant-owned row has a `TenantId`; EF Core global query filters scope all queries to the current tenant resolved from the authenticated user (see [Tenant isolation and auditing](#tenant-isolation-and-auditing)).
 - **Extensibility:** postponed features (inventory, branches, payment providers, notification channels) are added as new modules or implementations without rewriting existing ones.
 - **API:** RESTful, versioned from the start (`/api/v1`), errors returned as RFC 9457 ProblemDetails with stable error codes.
 - **Localization:** UI text and API error messages support Arabic and English; business data is stored as entered.
 - **Time:** all timestamps stored in UTC (`DateTimeOffset`).
+
+## Tenant isolation and auditing
+
+Shared building blocks in `FieldOps.SharedKernel/Persistence` apply to every module's DbContext:
+
+| Mechanism | Behaviour |
+|---|---|
+| `ITenantOwned` + `ApplyTenantQueryFilters` | A named query filter (`Tenant`) limits every query, including `ExecuteUpdate`/`ExecuteDelete`, to the current tenant. Without a current tenant no rows match. |
+| `TenantSaveChangesInterceptor` | Assigns the current tenant to new rows; rejects adding rows for another tenant, changing a row's tenant, or changing another tenant's rows. |
+| `IAuditable` + `AuditSaveChangesInterceptor` | Records `CreatedAt`/`CreatedBy` on insert and `ModifiedAt`/`ModifiedBy` on update (UTC); creation details cannot be changed. |
+| `ITenantContext` | Supplies the current tenant. For requests it comes from the signed-in user; work without a user (e.g. background jobs) can provide a tenant explicitly. |
+
+Rules for module code:
+
+- Tenant-owned entities implement `ITenantOwned`, and the module DbContext implements `ITenantScopedDbContext` and calls `ApplyTenantQueryFilters` at the end of `OnModelCreating`. An architecture test fails if any entity with a `TenantId` has no tenant filter, unless it is listed as an exemption with a reason.
+- Disable the filter only by name and only where cross-tenant access is intended (platform administration): `IgnoreQueryFilters([TenantQueryFilters.Name])`.
+- Change audited entities through `SaveChanges`. Bulk `ExecuteUpdate`/`ExecuteDelete` stay tenant-filtered but bypass auditing, so they must set audit columns themselves.
+- Identity tables are not filtered automatically: sign-in looks up users across tenants by email. Queries that list a tenant's users filter by tenant explicitly and have isolation tests.
 
 See [DECISIONS.md](DECISIONS.md) for the reasoning behind each choice.
