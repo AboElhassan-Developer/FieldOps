@@ -15,4 +15,10 @@ public static class FieldOpsClaimTypes
 
     /// <summary>Unique token id (JWT "jti").</summary>
     public const string TokenId = "jti";
+
+    /// <summary>Sign-in session the token belongs to (OpenID Connect "sid").</summary>
+    public const string SessionId = "sid";
+
+    /// <summary>Present with value <c>true</c> while the user must replace a temporary password.</summary>
+    public const string MustChangePassword = "must_change_password";
 }

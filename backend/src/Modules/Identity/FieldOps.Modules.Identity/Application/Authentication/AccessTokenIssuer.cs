@@ -15,7 +15,8 @@ public sealed class AccessTokenIssuer(IOptions<JwtOptions> options, TimeProvider
 {
     private readonly JsonWebTokenHandler _tokenHandler = new();
 
-    public AccessToken Issue(User user, IEnumerable<string> roles)
+    /// <param name="sessionId">The sign-in session (refresh token family) the token belongs to.</param>
+    public AccessToken Issue(User user, IEnumerable<string> roles, Guid? sessionId)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(roles);
@@ -33,6 +34,16 @@ public sealed class AccessTokenIssuer(IOptions<JwtOptions> options, TimeProvider
         if (user.TenantId is { } tenantId)
         {
             claims.Add(new Claim(FieldOpsClaimTypes.TenantId, tenantId.ToString()));
+        }
+
+        if (sessionId is { } session)
+        {
+            claims.Add(new Claim(FieldOpsClaimTypes.SessionId, session.ToString()));
+        }
+
+        if (user.MustChangePassword)
+        {
+            claims.Add(new Claim(FieldOpsClaimTypes.MustChangePassword, "true"));
         }
 
         claims.AddRange(roles.Select(role => new Claim(FieldOpsClaimTypes.Role, role)));

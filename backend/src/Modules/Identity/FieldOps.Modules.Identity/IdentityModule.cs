@@ -1,7 +1,9 @@
 using System.Threading.RateLimiting;
+using FieldOps.Modules.Identity.Application.Account;
 using FieldOps.Modules.Identity.Application.Authentication;
 using FieldOps.Modules.Identity.Application.Registration;
 using FieldOps.Modules.Identity.Application.Team;
+using FieldOps.Modules.Identity.Contracts;
 using FieldOps.Modules.Identity.Domain;
 using FieldOps.Modules.Identity.Infrastructure.Persistence;
 using FieldOps.Modules.Identity.Infrastructure.RateLimiting;
@@ -61,11 +63,18 @@ public static class IdentityModule
 
         AddJwtAuthentication(services);
 
+        services.AddAuthorizationBuilder()
+            .AddPolicy(IdentityPolicies.TenantAdmin, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireRole(IdentityRoles.TenantAdmin)
+                .AddRequirements(new PasswordChangedRequirement()));
+
         services.AddValidatorsFromAssembly(AssemblyReference.Assembly, includeInternalTypes: true);
         services.AddScoped<TenantRegistrationService>();
         services.AddScoped<LoginService>();
         services.AddScoped<SessionService>();
         services.AddScoped<TeamService>();
+        services.AddScoped<AccountService>();
         services.AddScoped<UserProfileService>();
 
         AddRateLimitPolicy(services, IdentityRateLimitPolicies.Registration, "RateLimiting:Registration", 5, TimeSpan.FromHours(1));

@@ -10,7 +10,7 @@ namespace FieldOps.Modules.Identity.Controllers;
 
 /// <summary>Team management for Tenant Admins (US-04). Members of other tenants are reported as not found.</summary>
 [Route(ApiRoutes.V1 + "/[controller]")]
-[Authorize(Roles = IdentityRoles.TenantAdmin)]
+[Authorize(Policy = IdentityPolicies.TenantAdmin)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
 public sealed class UsersController(TeamService team) : ApiControllerBase

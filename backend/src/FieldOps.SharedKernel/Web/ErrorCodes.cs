@@ -13,6 +13,7 @@ public static class ErrorCodes
     public const string BadRequest = "bad_request";
     public const string Unauthorized = "unauthorized";
     public const string Forbidden = "forbidden";
+    public const string PasswordChangeRequired = "password_change_required";
     public const string NotFound = "not_found";
     public const string MethodNotAllowed = "method_not_allowed";
     public const string Conflict = "conflict";

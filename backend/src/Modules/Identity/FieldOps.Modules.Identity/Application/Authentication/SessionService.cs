@@ -46,7 +46,7 @@ public sealed partial class SessionService(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return new SessionTokens(
-            await IssueAccessTokenAsync(user),
+            await IssueAccessTokenAsync(user, refreshToken.FamilyId),
             new IssuedRefreshToken(value, refreshToken.ExpiresAt));
     }
 
@@ -120,7 +120,7 @@ public sealed partial class SessionService(
         }
 
         return new SessionTokens(
-            await IssueAccessTokenAsync(user!),
+            await IssueAccessTokenAsync(user!, current.FamilyId),
             new IssuedRefreshToken(value, rotation.Value.ExpiresAt));
     }
 
@@ -142,6 +142,18 @@ public sealed partial class SessionService(
         {
             await RevokeSessionAsync(id, timeProvider.GetUtcNow(), cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// Ends every session of the user except <paramref name="keepSessionId"/>, e.g. after a password change.
+    /// Without a session to keep, all sessions end.
+    /// </summary>
+    public Task<int> EndAllForUserExceptAsync(Guid userId, Guid? keepSessionId, CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow();
+        return dbContext.RefreshTokens
+            .Where(token => token.UserId == userId && token.RevokedAt == null && token.FamilyId != keepSessionId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(token => token.RevokedAt, now), cancellationToken);
     }
 
     /// <summary>Ends every session of the user, e.g. after deactivation or a password reset.</summary>
@@ -167,11 +179,15 @@ public sealed partial class SessionService(
         return tenantSuspended ? LoginErrors.TenantSuspended : null;
     }
 
-    private async Task<LoginResponse> IssueAccessTokenAsync(User user)
+    /// <summary>Issues an access token for an existing session, e.g. after the user changed their password.</summary>
+    public async Task<LoginResponse> IssueAccessTokenAsync(User user, Guid? sessionId)
     {
+        ArgumentNullException.ThrowIfNull(user);
+
         var roles = await userManager.GetRolesAsync(user);
-        var accessToken = accessTokenIssuer.Issue(user, roles);
-        return new LoginResponse(accessToken.Value, TokenType, (int)accessToken.Lifetime.TotalSeconds);
+        var accessToken = accessTokenIssuer.Issue(user, roles, sessionId);
+        return new LoginResponse(
+            accessToken.Value, TokenType, (int)accessToken.Lifetime.TotalSeconds, user.MustChangePassword);
     }
 
     private Task<int> RevokeSessionAsync(Guid familyId, DateTimeOffset now, CancellationToken cancellationToken) =>

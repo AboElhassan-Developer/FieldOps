@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using FieldOps.SharedKernel.Security;
 using FieldOps.SharedKernel.Web;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -44,8 +45,17 @@ internal static class ApiConventions
 
         // Secure by default: every endpoint requires an authenticated user unless it explicitly allows
         // anonymous access, so a forgotten [Authorize] attribute can never expose an endpoint.
+        // Users with a temporary password can only reach endpoints that opt in to it (change password, profile).
+        var signedInWithPermanentPassword = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .AddRequirements(new PasswordChangedRequirement())
+            .Build();
+
         services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+            .SetDefaultPolicy(signedInWithPermanentPassword)
+            .SetFallbackPolicy(signedInWithPermanentPassword)
+            .AddPolicy(AuthorizationPolicies.AllowPendingPasswordChange, policy => policy.RequireAuthenticatedUser());
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemDetailsAuthorizationResultHandler>();
 
         // Rejected requests get an empty 429, which status code pages turn into ProblemDetails.
         services.AddRateLimiter(options =>
