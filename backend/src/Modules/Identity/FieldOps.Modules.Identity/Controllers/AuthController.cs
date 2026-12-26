@@ -33,7 +33,9 @@ public sealed class AuthController : ApiControllerBase
             : Problem(result.Error);
     }
 
-    /// <summary>Signs in with email and password and returns a short-lived access token.</summary>
+    /// <summary>
+    /// Signs in with email and password. Returns a short-lived access token and sets the refresh token cookie.
+    /// </summary>
     [HttpPost("login")]
     [AllowAnonymous]
     [EnableRateLimiting(IdentityRateLimitPolicies.Login)]
@@ -48,8 +50,46 @@ public sealed class AuthController : ApiControllerBase
         CancellationToken cancellationToken)
     {
         var result = await login.LoginAsync(request, cancellationToken);
+        if (result.IsFailure)
+        {
+            return Problem(result.Error);
+        }
 
-        return result.IsSuccess ? Ok(result.Value) : Problem(result.Error);
+        RefreshTokenCookie.Write(Response, result.Value.RefreshToken);
+        return Ok(result.Value.AccessToken);
+    }
+
+    /// <summary>
+    /// Issues a new access token using the refresh token cookie, and rotates the refresh token.
+    /// Called when the access token has expired, so no access token is required.
+    /// </summary>
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    public async Task<IActionResult> Refresh([FromServices] SessionService sessions, CancellationToken cancellationToken)
+    {
+        var result = await sessions.RefreshAsync(RefreshTokenCookie.Read(Request), cancellationToken);
+        if (result.IsFailure)
+        {
+            RefreshTokenCookie.Delete(Response);
+            return Problem(result.Error);
+        }
+
+        RefreshTokenCookie.Write(Response, result.Value.RefreshToken);
+        return Ok(result.Value.AccessToken);
+    }
+
+    /// <summary>Ends the current session and clears the refresh token cookie. Always succeeds.</summary>
+    [HttpPost("logout")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout([FromServices] SessionService sessions, CancellationToken cancellationToken)
+    {
+        await sessions.EndAsync(RefreshTokenCookie.Read(Request), cancellationToken);
+        RefreshTokenCookie.Delete(Response);
+        return NoContent();
     }
 
     /// <summary>Returns the signed-in user's profile.</summary>
