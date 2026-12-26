@@ -156,6 +156,25 @@ public sealed class RegistrationTests(FieldOpsApiFactory factory)
         Assert.True(response.Headers.RetryAfter is not null, "Expected a Retry-After header.");
     }
 
+    [Fact]
+    public async Task Register_WhenRegistrationIsDisabled_RespondsAsIfTheEndpointDidNotExist()
+    {
+        await using var demoHost = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureAppConfiguration(configuration => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Registration:Enabled"] = "false" })));
+        using var client = demoHost.CreateClient();
+        var request = TestAccounts.NewRegistration();
+
+        using var valid = await client.PostAsJsonAsync(RegisterRoute, request, CancellationToken);
+        using var invalid = await client.PostAsJsonAsync(RegisterRoute, new { }, CancellationToken);
+
+        // Not found even for an invalid body: validation errors would reveal the endpoint.
+        Assert.Equal(HttpStatusCode.NotFound, valid.StatusCode);
+        Assert.Equal("not_found", await ReadCodeAsync(valid));
+        Assert.Equal(HttpStatusCode.NotFound, invalid.StatusCode);
+        Assert.Equal(0, await CountTenantsAsync(request.CompanyName));
+    }
+
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
     private async Task<int> CountTenantsAsync(string companyName)

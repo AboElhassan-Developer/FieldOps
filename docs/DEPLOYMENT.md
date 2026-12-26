@@ -1,6 +1,6 @@
 # Deployment
 
-> Deployment plan. The hosting provider is selected at the first deployment (Sprint 3).
+> The public demo runs on MonsterASP.NET's free plan as an evaluation environment (see [ADR-018](DECISIONS.md#adr-018-free-windows-hosting-for-the-public-demo-with-self-registration-disabled)).
 
 ## Constraints
 
@@ -23,6 +23,43 @@ GitHub repository
 ```
 
 A single deployment serves both the UI and the API, so no custom domain or CORS configuration is required. The host's default subdomain and managed HTTPS are used.
+
+## Demo environment
+
+| Item | Value |
+|---|---|
+| Host | MonsterASP.NET free plan: Windows Server and IIS, SQL Server 2025, 256 MB RAM, 1 GB database |
+| Address | `*.runasp.net` subdomain; HTTPS is enabled on request through a support ticket |
+| Self-registration | Disabled (`Registration:Enabled = false`); visitors use the seeded demo company |
+| Data | Fictitious demo data only; never real personal data |
+| Backups | None on the free plan; export the database manually before risky changes |
+
+The API uses Workstation garbage collection to keep memory use low on the small plan.
+
+## Configuration
+
+All settings come from environment variables on the host (double underscore = section separator). Secrets are never committed.
+
+| Variable | Value |
+|---|---|
+| `ASPNETCORE_ENVIRONMENT` | `Production` (the default when not set) |
+| `ConnectionStrings__FieldOps` | SQL Server connection string of the hosted database |
+| `Jwt__SigningKey` | Random value of at least 32 characters, unique to the environment |
+| `Registration__Enabled` | `false` on the public demo |
+| `ForwardedHeaders__*` | Only if the host runs the app behind a reverse proxy that hides the client address (see below) |
+
+The application refuses to start if the JWT settings are missing or the signing key is too short.
+
+ASP.NET Core logs warnings that Data Protection keys are not persisted. The API does not protect data with these keys (no authentication cookies or antiforgery tokens; refresh tokens are stored as hashes), so the warnings are harmless.
+
+## Container image
+
+`backend/Dockerfile` builds a chiseled, non-root image (including time zone and culture data used for validation). CI builds it on every change; it is not published.
+
+```bash
+docker build -t fieldops-api backend
+docker run -p 8080:8080 -e ConnectionStrings__FieldOps="..." -e Jwt__SigningKey="..." fieldops-api
+```
 
 ## Environments
 
@@ -52,6 +89,14 @@ In production these values are set as environment variables, e.g. `ForwardedHead
 
 Migrations are applied as a separate, explicit deployment step — never automatically at application startup in production.
 
+Generate an idempotent script (safe to run more than once; it applies only missing migrations) from the `backend/` folder, then review it and run it against the hosted database with SQL Server Management Studio or the host's SQL tool. The script separates batches with `GO`, which SSMS understands.
+
+```bash
+dotnet ef migrations script --idempotent   --project src/Modules/Identity/FieldOps.Modules.Identity   --startup-project src/FieldOps.Api   --context IdentityModuleDbContext   --output identity-migrations.sql
+```
+
+Generating the script needs the application's configuration to build the host; placeholder values are enough, because no database is contacted. Each module DbContext has its own script.
+
 ## Operations
 
 | Concern | Approach |
@@ -62,6 +107,8 @@ Migrations are applied as a separate, explicit deployment step — never automat
 | Caching | In-memory in production; Redis in local development |
 
 ## Free-tier trade-offs
+
+- The provider may suspend, change or delete free accounts without notice, including after inactivity; the demo is rebuilt from these steps.
 
 - The app may sleep when idle; the first request after idle time is slower (cold start).
 - Limited CPU, memory and database size — sufficient for a demo, not for production load.

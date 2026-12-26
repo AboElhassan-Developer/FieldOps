@@ -70,6 +70,7 @@ public static class IdentityModule
                 .AddRequirements(new PasswordChangedRequirement()));
 
         services.AddValidatorsFromAssembly(AssemblyReference.Assembly, includeInternalTypes: true);
+        services.AddOptions<RegistrationOptions>().BindConfiguration(RegistrationOptions.SectionName);
         services.AddScoped<TenantRegistrationService>();
         services.AddScoped<LoginService>();
         services.AddScoped<SessionService>();

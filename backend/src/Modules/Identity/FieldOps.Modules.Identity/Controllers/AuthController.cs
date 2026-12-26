@@ -16,9 +16,11 @@ public sealed class AuthController : ApiControllerBase
     /// <summary>Registers a company and its first administrator, who can sign in immediately.</summary>
     [HttpPost("register")]
     [AllowAnonymous]
+    [RequireRegistrationEnabled]
     [EnableRateLimiting(IdentityRateLimitPolicies.Registration)]
     [ProducesResponseType<RegisterTenantResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests, "application/problem+json")]
     public async Task<IActionResult> Register(
