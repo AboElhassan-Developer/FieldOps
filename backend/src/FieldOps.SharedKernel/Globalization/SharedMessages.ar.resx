@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Bad Request" xml:space="preserve">
+    <value>طلب غير صالح</value>
+  </data>
+  <data name="Unauthorized" xml:space="preserve">
+    <value>غير مصرّح</value>
+  </data>
+  <data name="Forbidden" xml:space="preserve">
+    <value>الوصول مرفوض</value>
+  </data>
+  <data name="Not Found" xml:space="preserve">
+    <value>غير موجود</value>
+  </data>
+  <data name="Method Not Allowed" xml:space="preserve">
+    <value>الطريقة غير مسموح بها</value>
+  </data>
+  <data name="Not Acceptable" xml:space="preserve">
+    <value>غير مقبول</value>
+  </data>
+  <data name="Request Timeout" xml:space="preserve">
+    <value>انتهت مهلة الطلب</value>
+  </data>
+  <data name="Conflict" xml:space="preserve">
+    <value>تعارض</value>
+  </data>
+  <data name="Precondition Failed" xml:space="preserve">
+    <value>الشرط المسبق غير متحقق</value>
+  </data>
+  <data name="Unsupported Media Type" xml:space="preserve">
+    <value>نوع المحتوى غير مدعوم</value>
+  </data>
+  <data name="Unprocessable Entity" xml:space="preserve">
+    <value>تعذّرت معالجة الطلب</value>
+  </data>
+  <data name="Too Many Requests" xml:space="preserve">
+    <value>طلبات كثيرة جدًا</value>
+  </data>
+  <data name="An error occurred while processing your request." xml:space="preserve">
+    <value>حدث خطأ أثناء معالجة طلبك.</value>
+  </data>
+  <data name="One or more validation errors occurred." xml:space="preserve">
+    <value>توجد أخطاء في البيانات المُدخلة.</value>
+  </data>
+  <data name="Change your temporary password to continue." xml:space="preserve">
+    <value>غيّر كلمة المرور المؤقتة للمتابعة.</value>
+  </data>
+  <data name="Page" xml:space="preserve">
+    <value>رقم الصفحة</value>
+  </data>
+  <data name="Page size" xml:space="preserve">
+    <value>حجم الصفحة</value>
+  </data>
+</root>

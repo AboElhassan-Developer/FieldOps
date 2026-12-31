@@ -1,3 +1,4 @@
+using System.Globalization;
 using FieldOps.SharedKernel.Results;
 using FieldOps.SharedKernel.Web;
 using FluentValidation;
@@ -31,7 +32,13 @@ public sealed class ConventionsProbeController : ApiControllerBase
 
     [HttpGet("enum")]
     public IActionResult ReturnEnum() => Ok(new ProbeResponse(ProbeStatus.Active));
+
+    [HttpGet("culture")]
+    public IActionResult ReturnCulture() =>
+        Ok(new ProbeCulture(CultureInfo.CurrentCulture.Name, CultureInfo.CurrentUICulture.Name));
 }
+
+public sealed record ProbeCulture(string Culture, string UiCulture);
 
 public sealed record ProbeRequest(string Name, decimal TaxRate);
 

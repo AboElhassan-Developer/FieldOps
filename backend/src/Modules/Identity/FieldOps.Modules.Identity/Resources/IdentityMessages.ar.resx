@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Invalid email or password." xml:space="preserve">
+    <value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="The account is temporarily locked after too many failed sign-in attempts. Try again later." xml:space="preserve">
+    <value>تم إيقاف الحساب مؤقتًا بعد محاولات دخول فاشلة كثيرة. حاول مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="This account has been deactivated." xml:space="preserve">
+    <value>تم إلغاء تفعيل هذا الحساب.</value>
+  </data>
+  <data name="This company's account is suspended." xml:space="preserve">
+    <value>حساب هذه الشركة موقوف.</value>
+  </data>
+  <data name="An account with this email address already exists." xml:space="preserve">
+    <value>يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل.</value>
+  </data>
+  <data name="The user was changed by someone else. Reload and try again." xml:space="preserve">
+    <value>عدّل مستخدم آخر هذه البيانات. أعد التحميل وحاول مرة أخرى.</value>
+  </data>
+  <data name="The signed-in user no longer exists." xml:space="preserve">
+    <value>المستخدم الذي سجّل الدخول لم يعد موجودًا.</value>
+  </data>
+  <data name="The current password is incorrect." xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="The session has expired or is no longer valid. Sign in again." xml:space="preserve">
+    <value>انتهت الجلسة أو لم تعد صالحة. سجّل الدخول مرة أخرى.</value>
+  </data>
+  <data name="The team member was not found." xml:space="preserve">
+    <value>عضو الفريق غير موجود.</value>
+  </data>
+  <data name="You cannot deactivate your own account." xml:space="preserve">
+    <value>لا يمكنك إلغاء تفعيل حسابك.</value>
+  </data>
+  <data name="The company must keep at least one active Tenant Admin." xml:space="preserve">
+    <value>يجب أن يبقى للشركة مدير نشط واحد على الأقل.</value>
+  </data>
+  <data name="Use change password to change your own password." xml:space="preserve">
+    <value>استخدم تغيير كلمة المرور لتغيير كلمة مرورك.</value>
+  </data>
+  <data name="Choose a password different from the current one." xml:space="preserve">
+    <value>اختر كلمة مرور مختلفة عن الحالية.</value>
+  </data>
+  <data name="Language must be one of: en, ar." xml:space="preserve">
+    <value>يجب أن تكون اللغة إحدى القيم: en, ar.</value>
+  </data>
+  <data name="Phone number may contain digits, spaces, '-' and a leading '+'." xml:space="preserve">
+    <value>يمكن أن يحتوي رقم الهاتف على أرقام ومسافات و'-' و'+' في البداية فقط.</value>
+  </data>
+  <data name="Enter a valid IANA time zone, for example 'Africa/Cairo'." xml:space="preserve">
+    <value>أدخل منطقة زمنية صحيحة بصيغة IANA، مثل 'Africa/Cairo'.</value>
+  </data>
+  <data name="Enter a valid ISO 4217 currency code, for example 'EGP'." xml:space="preserve">
+    <value>أدخل رمز عملة صحيحًا بصيغة ISO 4217، مثل 'EGP'.</value>
+  </data>
+  <data name="Passwords must be at least {0} characters." xml:space="preserve">
+    <value>يجب ألا تقل كلمة المرور عن {0} أحرف.</value>
+  </data>
+  <data name="Passwords must use at least {0} different characters." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على {0} أحرف مختلفة على الأقل.</value>
+  </data>
+  <data name="Passwords must have at least one digit ('0'-'9')." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رقم واحد على الأقل ('0'-'9').</value>
+  </data>
+  <data name="Passwords must have at least one lowercase letter ('a'-'z')." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف صغير واحد على الأقل ('a'-'z').</value>
+  </data>
+  <data name="Passwords must have at least one uppercase letter ('A'-'Z')." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على حرف كبير واحد على الأقل ('A'-'Z').</value>
+  </data>
+  <data name="Passwords must have at least one character that is not a letter or digit." xml:space="preserve">
+    <value>يجب أن تحتوي كلمة المرور على رمز واحد على الأقل ليس حرفًا أو رقمًا.</value>
+  </data>
+  <data name="The email address is invalid." xml:space="preserve">
+    <value>البريد الإلكتروني غير صالح.</value>
+  </data>
+  <data name="The email address contains characters that are not allowed." xml:space="preserve">
+    <value>يحتوي البريد الإلكتروني على أحرف غير مسموح بها.</value>
+  </data>
+  <data name="Company name" xml:space="preserve">
+    <value>اسم الشركة</value>
+  </data>
+  <data name="Full name" xml:space="preserve">
+    <value>الاسم الكامل</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Current password" xml:space="preserve">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>كلمة المرور الجديدة</value>
+  </data>
+  <data name="Temporary password" xml:space="preserve">
+    <value>كلمة المرور المؤقتة</value>
+  </data>
+  <data name="Time zone" xml:space="preserve">
+    <value>المنطقة الزمنية</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>العملة</value>
+  </data>
+  <data name="Default language" xml:space="preserve">
+    <value>اللغة الافتراضية</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="Phone number" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+</root>

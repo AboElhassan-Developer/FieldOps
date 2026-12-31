@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using FieldOps.Modules.Identity.Application;
 using FieldOps.Modules.Identity.Application.Account;
 using FieldOps.Modules.Identity.Application.Authentication;
 using FieldOps.Modules.Identity.Application.Registration;
@@ -7,7 +8,9 @@ using FieldOps.Modules.Identity.Contracts;
 using FieldOps.Modules.Identity.Domain;
 using FieldOps.Modules.Identity.Infrastructure.Persistence;
 using FieldOps.Modules.Identity.Infrastructure.RateLimiting;
+using FieldOps.Modules.Identity.Resources;
 using FieldOps.SharedKernel;
+using FieldOps.SharedKernel.Globalization;
 using FieldOps.SharedKernel.Security;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -59,6 +62,7 @@ public static class IdentityModule
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<Role>()
+            .AddErrorDescriber<LocalizedIdentityErrorDescriber>()
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
 
         AddJwtAuthentication(services);
@@ -70,6 +74,7 @@ public static class IdentityModule
                 .AddRequirements(new PasswordChangedRequirement()));
 
         services.AddValidatorsFromAssembly(AssemblyReference.Assembly, includeInternalTypes: true);
+        services.AddMessageResource<IdentityMessages>();
         services.AddOptions<RegistrationOptions>().BindConfiguration(RegistrationOptions.SectionName);
         services.AddScoped<TenantRegistrationService>();
         services.AddScoped<LoginService>();

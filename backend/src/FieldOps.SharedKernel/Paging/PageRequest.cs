@@ -1,4 +1,6 @@
+using FieldOps.SharedKernel.Globalization;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace FieldOps.SharedKernel.Paging;
 
@@ -23,10 +25,12 @@ public sealed class PageRequest
 
 public sealed class PageRequestValidator : AbstractValidator<PageRequest>
 {
-    public PageRequestValidator()
+    public PageRequestValidator(IStringLocalizer<SharedMessages> localizer)
     {
-        RuleFor(request => request.Page).GreaterThanOrEqualTo(1);
-        RuleFor(request => request.PageSize).InclusiveBetween(1, PageRequest.MaxPageSize);
+        RuleFor(request => request.Page).GreaterThanOrEqualTo(1)
+            .WithName(_ => localizer["Page"]);
+        RuleFor(request => request.PageSize).InclusiveBetween(1, PageRequest.MaxPageSize)
+            .WithName(_ => localizer["Page size"]);
     }
 }
 
