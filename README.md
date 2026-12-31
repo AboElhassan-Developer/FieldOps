@@ -5,6 +5,8 @@
 **Multi-tenant field service management platform** for maintenance and service companies — built with ASP.NET Core and Angular.
 
 > 🚧 **Status:** In active development. The backend is being built first; the Angular frontend follows.
+>
+> 🌐 **Live API:** [fieldops-app.runasp.net](https://fieldops-app.runasp.net/health/ready) (health check). The user interface and public demo accounts come with the frontend; see [Deployment](docs/DEPLOYMENT.md).
 
 ---
 
