@@ -224,5 +224,5 @@ All are free and open source.
 
 **Alternatives considered:** Open self-registration on the free plan — would collect real visitors' personal data against the plan's terms, with no backups or data processing agreement. Time-limited trials — the demo would disappear after 60 days. Paid hosting — conflicts with ADR-011.
 
-**Consequences:** No real user data is stored on the demo. The demo can be suspended or deleted by the provider without notice; data is recreated from documented steps, and the database is exported manually. Registration remains fully implemented and tested, and enabling it is a configuration change.
+**Consequences:** No real user data is stored on the demo. Shared demo accounts are published only together with an automatic demo data reset, because any visitor of a shared account could otherwise change its password or deactivate its users. The demo can be suspended or deleted by the provider without notice; data is recreated from documented steps, and the database is exported manually. Registration remains fully implemented and tested, and enabling it is a configuration change.
 

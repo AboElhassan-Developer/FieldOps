@@ -1,6 +1,6 @@
 # Deployment
 
-> The public demo runs on MonsterASP.NET's free plan as an evaluation environment (see [ADR-018](DECISIONS.md#adr-018-free-windows-hosting-for-the-public-demo-with-self-registration-disabled)).
+> The demo runs on MonsterASP.NET's free plan as an evaluation environment (see [ADR-018](DECISIONS.md#adr-018-free-windows-hosting-for-the-public-demo-with-self-registration-disabled)): **https://fieldops-app.runasp.net** (API only until the frontend is deployed).
 
 ## Constraints
 
@@ -29,8 +29,10 @@ A single deployment serves both the UI and the API, so no custom domain or CORS 
 | Item | Value |
 |---|---|
 | Host | MonsterASP.NET free plan: Windows Server and IIS, SQL Server 2025, 256 MB RAM, 1 GB database |
-| Address | `*.runasp.net` subdomain; HTTPS is enabled on request through a support ticket |
-| Self-registration | Disabled (`Registration:Enabled = false`); visitors use the seeded demo company |
+| Address | `fieldops-app.runasp.net`; HTTPS with a Let's Encrypt certificate (enabled and renewed from the control panel) and the host's HTTP-to-HTTPS redirect |
+| Hosting model | IIS in-process, 32-bit application pool, framework-dependent deployment |
+| Self-registration | Disabled (`Registration:Enabled = false`); the demo company was created by enabling registration briefly |
+| Demo accounts | Kept private for now: any visitor of a shared account could change its password or deactivate users. Public demo accounts are added together with an automatic demo data reset. |
 | Data | Fictitious demo data only; never real personal data |
 | Backups | None on the free plan; export the database manually before risky changes |
 
@@ -51,6 +53,22 @@ All settings come from environment variables on the host (double underscore = se
 The application refuses to start if the JWT settings are missing or the signing key is too short.
 
 ASP.NET Core logs warnings that Data Protection keys are not persisted. The API does not protect data with these keys (no authentication cookies or antiforgery tokens; refresh tokens are stored as hashes), so the warnings are harmless.
+
+## Deploying the demo
+
+Prerequisites: Web Deploy on the developer machine (installed with Visual Studio), and in the host's control panel the site with Web Deploy enabled and the SQL Server database created.
+
+1. **Settings:** in *Scripting → Environment variables* set the variables listed under [Configuration](#configuration). They belong to the application pool, so deployments never overwrite them. Restart the application after changing them.
+2. **Database:** generate the idempotent migration script (see [Database migrations](#database-migrations)) and run it with the host's *Import SQL* tool, which uses sqlcmd. Check that the import reports no errors.
+3. **Publish profile:** download the Web Deploy publish profile from the control panel and keep it **outside the repository**; it contains the deployment password.
+4. **Deploy:** from the repository root, optionally with `-WhatIf` first to see what would change:
+
+   ```powershell
+   ./scripts/deploy-webdeploy.ps1 -ProfilePath "<path to the .publishSettings file>"
+   ```
+
+   The script builds a Release version and synchronizes it with Web Deploy: files are compared by content, the app is taken offline during the copy, and files not in the build are removed.
+5. **Verify:** `/health/live` and `/health/ready` return `Healthy`, `POST /api/v1/auth/register` returns 404, and `/scalar` is not available.
 
 ## Container image
 
@@ -85,6 +103,8 @@ Hosts usually run the app behind a reverse proxy, so the client address arrives 
 
 In production these values are set as environment variables, e.g. `ForwardedHeaders__Enabled=true` and `ForwardedHeaders__KnownNetworks__0=10.0.0.0/8`. HTTPS is enforced with HSTS outside Development.
 
+On the demo host forwarded headers stay disabled: the app runs in-process in IIS, and the free plan offers no access logs to confirm whether another proxy sits in front of it. Disabled fails safe — at worst clients behind one proxy share a rate limit — whereas trusting the header wrongly would let clients bypass it.
+
 ## Database migrations
 
 Migrations are applied as a separate, explicit deployment step — never automatically at application startup in production.
@@ -111,7 +131,6 @@ SQL Server compiles each batch before running it, and the script puts each migra
 ## Free-tier trade-offs
 
 - The provider may suspend, change or delete free accounts without notice, including after inactivity; the demo is rebuilt from these steps.
-
-- The app may sleep when idle; the first request after idle time is slower (cold start).
+- The app may sleep when idle; the first request after idle time is slower (cold start, about 3 seconds after a deployment).
 - Limited CPU, memory and database size — sufficient for a demo, not for production load.
 - Provider terms can change; the host-agnostic setup keeps migration cheap.
