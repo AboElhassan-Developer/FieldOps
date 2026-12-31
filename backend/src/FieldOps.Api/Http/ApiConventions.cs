@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using FieldOps.SharedKernel.Globalization;
 using FieldOps.SharedKernel.Security;
 using FieldOps.SharedKernel.Web;
 using Microsoft.AspNetCore.Authorization;
@@ -30,8 +31,11 @@ internal static class ApiConventions
             })
             .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+        services.AddApiLocalization();
+
         // Every error response, including unhandled exceptions and empty 404/405 responses,
         // is written as ProblemDetails (RFC 9457) with a stable "code" and the request "traceId".
+        // Texts are translated into the request language here; the code never changes.
         services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
         {
             var problem = context.ProblemDetails;
@@ -41,6 +45,8 @@ internal static class ApiConventions
                     ? ErrorCodes.ValidationFailed
                     : ErrorCodeFor(problem.Status);
             }
+
+            Translate(problem, context.HttpContext.RequestServices.GetRequiredService<MessageTranslator>());
         });
 
         // Secure by default: every endpoint requires an authenticated user unless it explicitly allows
@@ -78,10 +84,35 @@ internal static class ApiConventions
 
     public static WebApplication UseApiConventions(this WebApplication app)
     {
+        // Before the error handlers: they write their responses after the rest of the pipeline has returned,
+        // and only middleware that runs earlier still has the request language set at that point.
+        app.UseRequestLocalization();
+
         // Unhandled exceptions are logged and returned as a generic 500 without internal details.
         app.UseExceptionHandler();
         app.UseStatusCodePages();
         return app;
+    }
+
+    private static void Translate(ProblemDetails problem, MessageTranslator translator)
+    {
+        if (problem.Title is not null)
+        {
+            problem.Title = translator.Translate(problem.Title);
+        }
+
+        if (problem.Detail is not null)
+        {
+            problem.Detail = translator.Translate(problem.Detail);
+        }
+
+        if (problem is HttpValidationProblemDetails validation)
+        {
+            foreach (var (field, messages) in validation.Errors.ToArray())
+            {
+                validation.Errors[field] = [.. messages.Select(translator.Translate)];
+            }
+        }
     }
 
     private static string ErrorCodeFor(int? statusCode) => statusCode switch

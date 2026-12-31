@@ -226,3 +226,17 @@ All are free and open source.
 
 **Consequences:** No real user data is stored on the demo. Shared demo accounts are published only together with an automatic demo data reset, because any visitor of a shared account could otherwise change its password or deactivate its users. The demo can be suspended or deleted by the provider without notice; data is recreated from documented steps, and the database is exported manually. Registration remains fully implemented and tested, and enabling it is a configuration change.
 
+---
+
+## ADR-019: API message language from the request, translated when the response is written
+
+**Status:** Accepted
+
+**Context:** ADR-012 requires localized API messages. Some errors occur before a user is known (sign-in, registration), and the language a user prefers can change between sessions. Error codes are stable, but one code can carry several messages (`validation_failed`, `user_not_found` for the signed-in user and for a team member), so a code alone cannot select the text.
+
+**Decision:** The message language comes from the `Accept-Language` header only (English when absent or unsupported). Only the UI culture follows the request; the formatting culture stays English. Business errors keep their English message; ProblemDetails titles, details and field errors are translated in one place when the response is written, using `.resx` resources keyed by the English text, one per module plus one shared. Messages that contain values are built in the request language where they are created: FluentValidation's built-in messages (with translated field names) and the ASP.NET Core Identity password errors. A test checks that every business error of every module has an Arabic translation.
+
+**Alternatives considered:** The language from a token claim — unavailable for anonymous requests and stale until the token is refreshed. Translation by error code — codes are not unique to a message. Translation only in the frontend — other API clients would receive English, and parameterized validation messages are hard to rebuild on the client.
+
+**Consequences:** Services and logs stay language-neutral, and a missing translation falls back to English instead of failing. Changing an English text requires changing its resource key; the coverage test catches this for business errors. Errors from malformed JSON stay in English, since they indicate a client defect rather than a user mistake.
+

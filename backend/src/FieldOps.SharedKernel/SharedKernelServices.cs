@@ -1,3 +1,4 @@
+using FieldOps.SharedKernel.Globalization;
 using FieldOps.SharedKernel.Paging;
 using FieldOps.SharedKernel.Persistence;
 using FieldOps.SharedKernel.Security;
@@ -9,9 +10,15 @@ namespace FieldOps.SharedKernel;
 
 public static class SharedKernelServices
 {
-    /// <summary>Registers the current user, the tenant context and the persistence interceptors used by every module.</summary>
+    /// <summary>
+    /// Registers the current user, the tenant context, the persistence interceptors and message translation
+    /// used by every module.
+    /// </summary>
     public static IServiceCollection AddSharedKernel(this IServiceCollection services)
     {
+        services.AddLocalization();
+        services.AddSingleton<MessageTranslator>();
+        services.AddMessageResource<SharedMessages>();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
         services.AddScoped<ITenantContext, CurrentUserTenantContext>();

@@ -1,11 +1,13 @@
 using FieldOps.Modules.Identity.Application.Authentication;
 using FieldOps.Modules.Identity.Domain;
+using FieldOps.Modules.Identity.Resources;
 using FieldOps.SharedKernel.Globalization;
 using FieldOps.SharedKernel.Results;
 using FieldOps.SharedKernel.Security;
 using FieldOps.SharedKernel.Web;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Localization;
 
 namespace FieldOps.Modules.Identity.Application.Account;
 
@@ -15,23 +17,26 @@ public sealed record ChangeLanguageRequest(string Language);
 
 internal sealed class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
 {
-    public ChangePasswordRequestValidator()
+    public ChangePasswordRequestValidator(IStringLocalizer<IdentityMessages> localizer)
     {
-        RuleFor(request => request.CurrentPassword).NotEmpty().MaximumLength(128);
+        RuleFor(request => request.CurrentPassword).NotEmpty().MaximumLength(128)
+            .WithName(_ => localizer["Current password"]);
         RuleFor(request => request.NewPassword)
             .NotEmpty()
             .MaximumLength(128)
-            .NotEqual(request => request.CurrentPassword).WithMessage("Choose a password different from the current one.");
+            .NotEqual(request => request.CurrentPassword).WithMessage("Choose a password different from the current one.")
+            .WithName(_ => localizer["New password"]);
     }
 }
 
 internal sealed class ChangeLanguageRequestValidator : AbstractValidator<ChangeLanguageRequest>
 {
-    public ChangeLanguageRequestValidator() =>
+    public ChangeLanguageRequestValidator(IStringLocalizer<IdentityMessages> localizer) =>
         RuleFor(request => request.Language)
             .NotEmpty()
             .Must(SupportedLanguages.IsSupported)
-            .WithMessage($"Language must be one of: {string.Join(", ", SupportedLanguages.All)}.");
+            .WithMessage($"Language must be one of: {string.Join(", ", SupportedLanguages.All)}.")
+            .WithName(_ => localizer["Language"]);
 }
 
 /// <summary>Self-service account changes of the signed-in user (US-05, US-06).</summary>

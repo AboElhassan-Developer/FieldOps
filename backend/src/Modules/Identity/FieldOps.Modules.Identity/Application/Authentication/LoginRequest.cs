@@ -1,4 +1,6 @@
+using FieldOps.Modules.Identity.Resources;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace FieldOps.Modules.Identity.Application.Authentication;
 
@@ -14,9 +16,11 @@ public sealed record LoginResponse(string AccessToken, string TokenType, int Exp
 
 internal sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
 {
-    public LoginRequestValidator()
+    public LoginRequestValidator(IStringLocalizer<IdentityMessages> localizer)
     {
-        RuleFor(request => request.Email).NotEmpty().MaximumLength(256);
-        RuleFor(request => request.Password).NotEmpty().MaximumLength(128);
+        RuleFor(request => request.Email).NotEmpty().MaximumLength(256)
+            .WithName(_ => localizer["Email"]);
+        RuleFor(request => request.Password).NotEmpty().MaximumLength(128)
+            .WithName(_ => localizer["Password"]);
     }
 }
