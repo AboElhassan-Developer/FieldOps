@@ -70,10 +70,12 @@ namespace FieldOps.Modules.Identity.Infrastructure.Persistence.Migrations
                 nullable: true);
 
             // Rows created before auditing existed get the migration time instead of an empty date.
+            // EXEC defers compilation until the column exists: in an idempotent script the whole migration
+            // is one batch, and SQL Server compiles a batch before running any of it.
             migrationBuilder.Sql(
-                "UPDATE [identity].[Tenants] SET [CreatedAt] = TODATETIMEOFFSET(SYSUTCDATETIME(), '+00:00') WHERE [CreatedAt] = '0001-01-01T00:00:00+00:00';");
+                "EXEC(N'UPDATE [identity].[Tenants] SET [CreatedAt] = TODATETIMEOFFSET(SYSUTCDATETIME(), ''+00:00'') WHERE [CreatedAt] = ''0001-01-01T00:00:00+00:00'';');");
             migrationBuilder.Sql(
-                "UPDATE [identity].[Users] SET [CreatedAt] = TODATETIMEOFFSET(SYSUTCDATETIME(), '+00:00') WHERE [CreatedAt] = '0001-01-01T00:00:00+00:00';");
+                "EXEC(N'UPDATE [identity].[Users] SET [CreatedAt] = TODATETIMEOFFSET(SYSUTCDATETIME(), ''+00:00'') WHERE [CreatedAt] = ''0001-01-01T00:00:00+00:00'';');");
         }
 
         /// <inheritdoc />

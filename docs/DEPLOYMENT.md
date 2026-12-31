@@ -97,6 +97,8 @@ dotnet ef migrations script --idempotent   --project src/Modules/Identity/FieldO
 
 Generating the script needs the application's configuration to build the host; placeholder values are enough, because no database is contacted. Each module DbContext has its own script.
 
+SQL Server compiles each batch before running it, and the script puts each migration in one batch. Custom SQL in a migration (`migrationBuilder.Sql`) that uses a column or table created earlier in the same migration must therefore be wrapped in `EXEC(N'...')`. Integration tests run each module's idempotent script batch by batch on an empty database, twice, so such mistakes fail CI; each new module DbContext gets the same test.
+
 ## Operations
 
 | Concern | Approach |
