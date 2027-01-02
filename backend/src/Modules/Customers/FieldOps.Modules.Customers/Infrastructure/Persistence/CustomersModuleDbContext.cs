@@ -15,6 +15,8 @@ public sealed class CustomersModuleDbContext(
 
     public DbSet<Customer> Customers => Set<Customer>();
 
+    public DbSet<Site> Sites => Set<Site>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);

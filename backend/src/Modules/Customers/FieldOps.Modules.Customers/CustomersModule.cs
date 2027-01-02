@@ -34,6 +34,7 @@ public static class CustomersModule
         services.AddValidatorsFromAssembly(AssemblyReference.Assembly, includeInternalTypes: true);
         services.AddMessageResource<CustomersMessages>();
         services.AddScoped<CustomerService>();
+        services.AddScoped<SiteService>();
 
         return services;
     }

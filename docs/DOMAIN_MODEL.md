@@ -84,9 +84,14 @@ Indexes `(TenantId, Name)` and `(TenantId, SearchName)` serve listing and name s
 |---|---|
 | Id, TenantId, CustomerId | |
 | Label | e.g. "Main office", "Apartment" |
-| AddressLine, Area, City | |
-| AccessNotes | Optional |
+| AddressLine, Area, City | Required |
+| AccessNotes | Optional, e.g. gate code or floor |
 | IsDefault | At most one default site per customer |
+| IsActive | Sites are deactivated, never deleted |
+| Version | Row version for optimistic concurrency |
+
+Sites are changed only through their customer. The first active site becomes the default; another active site can be made the default instead. Deactivating the default site leaves the customer without one until a site is made the default, added or reactivated. A customer has at most 50 sites, so they are listed without paging: the default first, then active sites, then by label.
+A filtered unique index on `CustomerId` where `IsDefault = 1` guarantees the single default even for concurrent requests (ADR-022).
 
 ---
 
@@ -213,7 +218,8 @@ Rules enforced by the database are marked **DB**; the others are enforced by the
 | Issued invoices are not edited; they can only be voided with a reason | Domain |
 | An invoice with recorded payments cannot be voided (refunds are out of MVP scope) | Domain |
 | Payments are accepted only on `Issued` or `PartiallyPaid` invoices | Domain |
-| At most one default site per customer | Domain |
+| At most one default site per customer | Domain, and a filtered unique index |
+| A customer has at most 50 sites | Domain |
 
 ---
 
@@ -285,6 +291,7 @@ erDiagram
         string Label
         string AddressLine
         bool IsDefault
+        bool IsActive
     }
     SERVICE_CATEGORY {
         guid Id PK

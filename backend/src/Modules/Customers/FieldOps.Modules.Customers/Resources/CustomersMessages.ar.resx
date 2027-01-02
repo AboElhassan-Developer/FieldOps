@@ -18,11 +18,23 @@
   <data name="The customer was changed by someone else. Reload it and try again." xml:space="preserve">
     <value>عدّل مستخدم آخر بيانات هذا العميل. أعد تحميلها وحاول مرة أخرى.</value>
   </data>
+  <data name="The site was not found." xml:space="preserve">
+    <value>الموقع غير موجود.</value>
+  </data>
+  <data name="A customer can have at most 50 sites. Update or reactivate an existing site instead." xml:space="preserve">
+    <value>يمكن أن يكون للعميل 50 موقعًا على الأكثر. عدّل موقعًا موجودًا أو أعد تفعيله بدلًا من ذلك.</value>
+  </data>
+  <data name="Reactivate the site before making it the default." xml:space="preserve">
+    <value>أعد تفعيل الموقع قبل جعله الموقع الافتراضي.</value>
+  </data>
+  <data name="The site was changed by someone else. Reload it and try again." xml:space="preserve">
+    <value>عدّل مستخدم آخر بيانات هذا الموقع. أعد تحميلها وحاول مرة أخرى.</value>
+  </data>
   <data name="Enter a phone number with 6 to 15 digits; spaces, '-', '(', ')' and a leading '+' are allowed." xml:space="preserve">
     <value>أدخل رقم هاتف من 6 إلى 15 رقمًا؛ يُسمح بالمسافات و'-' و'(' و')' و'+' في البداية.</value>
   </data>
-  <data name="The version is missing or not valid. Reload the customer and try again." xml:space="preserve">
-    <value>رقم الإصدار مفقود أو غير صالح. أعد تحميل بيانات العميل وحاول مرة أخرى.</value>
+  <data name="The version is missing or not valid. Reload and try again." xml:space="preserve">
+    <value>رقم الإصدار مفقود أو غير صالح. أعد التحميل وحاول مرة أخرى.</value>
   </data>
   <data name="Customer type" xml:space="preserve">
     <value>نوع العميل</value>
@@ -44,5 +56,20 @@
   </data>
   <data name="Search" xml:space="preserve">
     <value>البحث</value>
+  </data>
+  <data name="Site name" xml:space="preserve">
+    <value>اسم الموقع</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Area" xml:space="preserve">
+    <value>المنطقة</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>المدينة</value>
+  </data>
+  <data name="Access notes" xml:space="preserve">
+    <value>ملاحظات الوصول</value>
   </data>
 </root>

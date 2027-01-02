@@ -95,7 +95,7 @@ public sealed class CustomerService(CustomersModuleDbContext dbContext)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (!CustomerVersion.TryParse(request.Version, out var version))
+        if (!RowVersion.TryParse(request.Version, out var version))
         {
             throw new ArgumentException("The version must be validated before updating.", nameof(request));
         }
@@ -156,7 +156,7 @@ public sealed class CustomerService(CustomersModuleDbContext dbContext)
         customer.SecondaryPhone,
         customer.Email,
         customer.IsActive,
-        CustomerVersion.ToText(customer.Version),
+        RowVersion.ToText(customer.Version),
         customer.CreatedAt,
         customer.ModifiedAt);
 }
