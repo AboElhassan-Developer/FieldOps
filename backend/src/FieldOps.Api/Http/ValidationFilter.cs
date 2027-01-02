@@ -40,11 +40,27 @@ internal sealed class ValidationFilter(ProblemDetailsFactory problemDetailsFacto
         if (!context.ModelState.IsValid)
         {
             var problem = problemDetailsFactory.CreateValidationProblemDetails(context.HttpContext, context.ModelState);
+            UseJsonPathKeys(problem.Errors);
             context.Result = new ObjectResult(problem) { StatusCode = problem.Status };
             return;
         }
 
         await next();
+    }
+
+    // Model state keys are case-insensitive: an error added as "search" joins the entry that query string binding
+    // already created as "Search" and keeps that spelling. Rewrite every key in the form clients use.
+    private static void UseJsonPathKeys(IDictionary<string, string[]> errors)
+    {
+        var rewritten = errors
+            .GroupBy(error => ToJsonPath(error.Key))
+            .ToDictionary(group => group.Key, group => group.SelectMany(error => error.Value).ToArray());
+
+        errors.Clear();
+        foreach (var (key, messages) in rewritten)
+        {
+            errors[key] = messages;
+        }
     }
 
     // Error keys must match the JSON property names the client sent (e.g. "Address.City" -> "address.city").

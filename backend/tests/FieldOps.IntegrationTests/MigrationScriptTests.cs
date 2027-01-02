@@ -1,6 +1,5 @@
 using System.Text.RegularExpressions;
 using FieldOps.IntegrationTests.Infrastructure;
-using FieldOps.Modules.Identity.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -16,14 +15,16 @@ namespace FieldOps.IntegrationTests;
 /// </summary>
 public sealed partial class MigrationScriptTests(FieldOpsApiFactory factory)
 {
-    [Fact]
-    public async Task IdentityModule_IdempotentScript_AppliesToAnEmptyDatabaseAndCanRunAgain()
+    [Theory]
+    [MemberData(nameof(DatabaseMigrationTests.ModuleDbContexts), MemberType = typeof(DatabaseMigrationTests))]
+    public async Task IdempotentScript_AppliesToAnEmptyDatabaseAndCanRunAgain(string dbContextName)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         await using var scope = factory.Services.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
+        var dbContext = DatabaseMigrationTests.Resolve(scope, dbContextName);
         var script = dbContext.GetService<IMigrator>().GenerateScript(options: MigrationsSqlGenerationOptions.Idempotent);
         var migrationCount = dbContext.Database.GetMigrations().Count();
+        var schema = dbContext.Model.GetDefaultSchema();
 
         var database = $"FieldOpsScript_{Guid.NewGuid():N}";
         await ExecuteAsync(factory.GetConnectionString("master"), [$"CREATE DATABASE [{database}]"], cancellationToken);
@@ -34,7 +35,7 @@ public sealed partial class MigrationScriptTests(FieldOpsApiFactory factory)
 
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var history = new SqlCommand("SELECT COUNT(*) FROM [identity].[__EFMigrationsHistory]", connection);
+        await using var history = new SqlCommand($"SELECT COUNT(*) FROM [{schema}].[__EFMigrationsHistory]", connection);
         Assert.Equal(migrationCount, (int)(await history.ExecuteScalarAsync(cancellationToken))!);
     }
 

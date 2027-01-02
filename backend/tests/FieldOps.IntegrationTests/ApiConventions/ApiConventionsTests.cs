@@ -42,6 +42,18 @@ public sealed class ApiConventionsTests(FieldOpsApiFactory factory)
     }
 
     [Fact]
+    public async Task InvalidQueryParameters_ReturnFieldErrorsKeyedLikeTheQuery()
+    {
+        using var client = await TestAccounts.CreateSignedInClientAsync(factory, TestContext.Current.CancellationToken);
+
+        using var response = await client.GetAsync("/api/v1/users?page=0&pageSize=500", TestContext.Current.CancellationToken);
+
+        using var problem = await ReadProblemAsync(response, HttpStatusCode.BadRequest);
+        var errors = problem.RootElement.GetProperty("errors");
+        Assert.Equal(["page", "pageSize"], errors.EnumerateObject().Select(error => error.Name).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task MalformedJson_ReturnsValidationProblem()
     {
         using var client = factory.CreateClient();

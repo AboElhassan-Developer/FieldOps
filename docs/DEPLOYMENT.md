@@ -59,7 +59,7 @@ ASP.NET Core logs warnings that Data Protection keys are not persisted. The API 
 Prerequisites: Web Deploy on the developer machine (installed with Visual Studio), and in the host's control panel the site with Web Deploy enabled and the SQL Server database created.
 
 1. **Settings:** in *Scripting → Environment variables* set the variables listed under [Configuration](#configuration). They belong to the application pool, so deployments never overwrite them. Restart the application after changing them.
-2. **Database:** generate the idempotent migration script (see [Database migrations](#database-migrations)) and run it with the host's *Import SQL* tool, which uses sqlcmd. Check that the import reports no errors.
+2. **Database:** generate the idempotent migration script of each module (see [Database migrations](#database-migrations)) and run each with the host's *Import SQL* tool, which uses sqlcmd. Check that every import reports no errors.
 3. **Publish profile:** download the Web Deploy publish profile from the control panel and keep it **outside the repository**; it contains the deployment password.
 4. **Deploy:** from the repository root, optionally with `-WhatIf` first to see what would change:
 
@@ -113,11 +113,12 @@ Generate an idempotent script (safe to run more than once; it applies only missi
 
 ```bash
 dotnet ef migrations script --idempotent   --project src/Modules/Identity/FieldOps.Modules.Identity   --startup-project src/FieldOps.Api   --context IdentityModuleDbContext   --output identity-migrations.sql
+dotnet ef migrations script --idempotent   --project src/Modules/Customers/FieldOps.Modules.Customers   --startup-project src/FieldOps.Api   --context CustomersModuleDbContext   --output customers-migrations.sql
 ```
 
-Generating the script needs the application's configuration to build the host; placeholder values are enough, because no database is contacted. Each module DbContext has its own script.
+Generating a script needs the application's configuration to build the host; placeholder values are enough, because no database is contacted. Each module DbContext has its own script and keeps its migration history in its own schema (`[identity].[__EFMigrationsHistory]`, `[customers].[__EFMigrationsHistory]`), so the scripts are independent and can run in any order. Run every module's script on each deployment; scripts with nothing to apply change nothing.
 
-SQL Server compiles each batch before running it, and the script puts each migration in one batch. Custom SQL in a migration (`migrationBuilder.Sql`) that uses a column or table created earlier in the same migration must therefore be wrapped in `EXEC(N'...')`. Integration tests run each module's idempotent script batch by batch on an empty database, twice, so such mistakes fail CI; each new module DbContext gets the same test.
+SQL Server compiles each batch before running it, and the script puts each migration in one batch. Custom SQL in a migration (`migrationBuilder.Sql`) that uses a column or table created earlier in the same migration must therefore be wrapped in `EXEC(N'...')`. Integration tests find every module DbContext and run its idempotent script batch by batch on an empty database, twice, so such mistakes fail CI.
 
 ## Operations
 
