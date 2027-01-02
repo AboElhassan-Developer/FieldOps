@@ -47,9 +47,7 @@ internal sealed class UpdateCustomerRequestValidator : AbstractValidator<UpdateC
     {
         Include(new CustomerDetailsValidator(localizer));
 
-        RuleFor(request => request.Version)
-            .Must(CustomerVersion.IsValid).WithMessage("The version is missing or not valid. Reload the customer and try again.")
-            .WithName(_ => localizer["Version"]);
+        RuleFor(request => request.Version).Version(localizer);
     }
 }
 
@@ -60,8 +58,16 @@ internal sealed class CustomerSearchRequestValidator : AbstractValidator<Custome
             .WithName(_ => localizer["Search"]);
 }
 
+internal static class VersionRules
+{
+    /// <summary>The <c>version</c> the client read must be sent back unchanged.</summary>
+    public static void Version<T>(this IRuleBuilder<T, string> rule, IStringLocalizer localizer) =>
+        rule.Must(RowVersion.IsValid).WithMessage("The version is missing or not valid. Reload and try again.")
+            .WithName(_ => localizer["Version"]);
+}
+
 /// <summary>The row version as sent to clients: Base64 of SQL Server's 8-byte <c>rowversion</c>.</summary>
-internal static class CustomerVersion
+internal static class RowVersion
 {
     private const int RowVersionLength = 8;
 

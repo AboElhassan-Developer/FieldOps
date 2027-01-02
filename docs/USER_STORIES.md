@@ -88,7 +88,9 @@ All stories implicitly require that users only ever see and change data belongin
 **As a** Dispatcher, **I want** to record one or more service locations for a customer, **so that** technicians know where to go.
 
 - A site has a label, address, area/city and optional notes (e.g. access instructions).
-- A customer can have multiple sites; one can be marked as default.
+- A customer can have multiple sites, at most 50; one can be marked as default. The first site added becomes the default.
+- Sites are never deleted, only deactivated (and reactivated if needed), so work orders keep their location. A deactivated site cannot be the default.
+- A customer's sites are listed without paging (the limit keeps the list short): the default first, then active sites, then by label.
 
 ### US-11 Search customers (M)
 **As a** Dispatcher, **I want** to search customers by name or phone, **so that** I can quickly find an existing customer during a call.
@@ -283,6 +285,6 @@ All stories implicitly require that users only ever see and change data belongin
 | NFR-05 | **Localization:** UI and error messages in Arabic and English; RTL layout for Arabic. |
 | NFR-06 | **Time:** timestamps stored in UTC and displayed in the tenant's time zone. |
 | NFR-07 | **Money:** amounts stored as `decimal` with currency per tenant; no floating-point arithmetic. |
-| NFR-08 | **Lists:** all list endpoints are paged. |
+| NFR-08 | **Lists:** all list endpoints are paged, except lists with a small fixed limit (a customer's sites, US-10). |
 | NFR-09 | **Auditability:** creation and last-modification user and time recorded on business entities. |
 | NFR-10 | **Observability:** structured logs with correlation IDs; health check endpoint. |

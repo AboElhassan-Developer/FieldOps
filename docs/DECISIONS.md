@@ -268,3 +268,16 @@ All are free and open source.
 
 **Consequences:** Clients reload and reapply their change after a conflict. An update that changes nothing does not touch the row and therefore succeeds with any valid version.
 
+---
+
+## ADR-022: One default site per customer, enforced by the database
+
+**Status:** Accepted
+
+**Context:** Work orders pick the customer's default site (US-10). Two dispatchers can change the default of the same customer at the same time; checking in code alone would let both succeed and leave two defaults.
+
+**Decision:** The domain keeps one default per customer, and a filtered unique index on `Sites (CustomerId) WHERE IsDefault = 1` rejects a second one. SQL Server checks the index after every statement, and EF Core orders updates by key, so moving the default is saved in two steps inside one transaction: the old default is cleared, then the new one is set. A violation of the index is returned as `409 concurrency_conflict`.
+
+**Alternatives considered:** A `DefaultSiteId` column on the customer — one value by construction, but it needs a foreign key in each direction between the two tables and its own rules for inactive sites. Locking the customer row on every site change — correct, but serializes work the index already protects.
+
+**Consequences:** The rule holds for any writer, including scripts. A request that loses the race gets a conflict and can retry; moving the default costs two statements instead of one.
