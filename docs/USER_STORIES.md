@@ -107,6 +107,10 @@ All stories implicitly require that users only ever see and change data belongin
 
 - A service has a name, category, default price and estimated duration.
 - Services can be deactivated; deactivated services can't be used on new work orders.
+- Category names are unique per company and service names unique per category, ignoring Arabic spelling variants and case.
+- Categories and services are never deleted. A category can be deactivated only after its services are deactivated.
+- Prices are in the company's currency, with at most two decimals. Changing a price does not change existing work orders.
+- Dispatchers can view the catalog; only Tenant Admins change it.
 
 ### US-13 Manage parts (M)
 **As a** Tenant Admin, **I want** to maintain a list of spare parts with prices, **so that** technicians can record parts used.

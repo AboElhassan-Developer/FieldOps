@@ -11,7 +11,7 @@ Requirements are in [USER_STORIES.md](USER_STORIES.md).
 | Human-readable numbers | Separate per-tenant sequential numbers (`WO-1042`, `INV-2026-0318`) |
 | Tenant ownership | Every tenant-owned table, including child tables, has a non-null `TenantId`, indexed, and filtered automatically in queries |
 | Audit columns | `CreatedAt`, `CreatedBy`, `ModifiedAt`, `ModifiedBy` on business entities (UTC `datetimeoffset`) |
-| Concurrency | `RowVersion` (`rowversion`) on aggregates edited concurrently: `WorkOrder`, `Invoice` |
+| Concurrency | `Version` (`rowversion`) on records that several users edit, e.g. customers, sites, catalog entries, work orders and invoices |
 | Money | `decimal(18,2)`; quantities `decimal(18,3)`; tax rates `decimal(5,4)` (e.g. `0.1400`) |
 | Rounding | Calculated amounts are rounded to 2 decimals, midpoint away from zero, per invoice line; totals are sums of rounded line values |
 | Deletion | Business records are deactivated (`IsActive = false`), not deleted, once referenced |
@@ -90,7 +90,7 @@ Indexes `(TenantId, Name)` and `(TenantId, SearchName)` serve listing and name s
 | IsActive | Sites are deactivated, never deleted |
 | Version | Row version for optimistic concurrency |
 
-Sites are changed only through their customer. The first active site becomes the default; another active site can be made the default instead. Deactivating the default site leaves the customer without one until a site is made the default, added or reactivated. A customer has at most 50 sites, so they are listed without paging: the default first, then active sites, then by label.
+Sites are changed only through their customer. The first active site becomes the default; another active site can be made the default instead. Deactivating the default site leaves the customer without one until a site is made the default, added or reactivated. A customer has at most 50 sites, so they are listed without paging: the default first, then active sites, then by label. The limit is checked when a site is added; two requests at the same moment can exceed it by one, which is acceptable for a limit that keeps lists short.
 A filtered unique index on `CustomerId` where `IsDefault = 1` guarantees the single default even for concurrent requests (ADR-022).
 
 ---
@@ -98,10 +98,29 @@ A filtered unique index on `CustomerId` where `IsDefault = 1` guarantees the sin
 ## Operations module (`operations` schema)
 
 ### ServiceCategory
-`Id`, `TenantId`, `Name` (unique per tenant), `IsActive`
+| Field | Notes |
+|---|---|
+| Id, TenantId | |
+| Name | Required, unique per tenant (see below) |
+| SearchName | Name normalized for search and uniqueness; not exposed |
+| IsActive | Categories are deactivated, never deleted |
+| Version | Row version for optimistic concurrency |
 
 ### Service
-`Id`, `TenantId`, `CategoryId`, `Name`, `DefaultPrice`, `EstimatedDurationMinutes`, `IsActive`
+| Field | Notes |
+|---|---|
+| Id, TenantId | |
+| CategoryId | |
+| Name | Required, unique per category (see below) |
+| SearchName | Name normalized for search and uniqueness; not exposed |
+| DefaultPrice | In the tenant's currency, `≥ 0` (free services are allowed) |
+| EstimatedDurationMinutes | 5 to 1440 (24 hours) |
+| IsActive | Services are deactivated, never deleted |
+| Version | Row version for optimistic concurrency |
+
+Names are compared after the same normalization as customer search, so `صيانة` and `صيانه`, or `Plumbing` and `PLUMBING`, are the same name; inactive entries keep their name, to be reactivated rather than added again. The same service name can exist in different categories.
+A category with active services cannot be deactivated, and services cannot be added to, moved to or reactivated in an inactive category. A work order accepts a service only when the service and its category are both active, which also covers two admins acting at the same moment.
+Prices with more than two decimals are rejected, not rounded. Work orders copy the service name and price when they are created, so catalog changes never alter existing work orders.
 
 ### Part
 `Id`, `TenantId`, `Sku` (unique per tenant), `Name`, `Unit`, `UnitPrice`, `IsActive`
@@ -219,7 +238,11 @@ Rules enforced by the database are marked **DB**; the others are enforced by the
 | An invoice with recorded payments cannot be voided (refunds are out of MVP scope) | Domain |
 | Payments are accepted only on `Issued` or `PartiallyPaid` invoices | Domain |
 | At most one default site per customer | Domain, and a filtered unique index |
-| A customer has at most 50 sites | Domain |
+| A customer has at most 50 sites | Domain (checked when adding; see Site) |
+| Service category name unique per tenant: `(TenantId, SearchName)` | DB — unique index |
+| Service name unique per category: `(CategoryId, SearchName)` | DB — unique index |
+| `DefaultPrice ≥ 0`; `EstimatedDurationMinutes` from 5 to 1440 | DB — check constraints |
+| No active service in an inactive category | Domain |
 
 ---
 
@@ -297,6 +320,7 @@ erDiagram
         guid Id PK
         guid TenantId
         string Name
+        bool IsActive
     }
     SERVICE {
         guid Id PK
@@ -304,6 +328,8 @@ erDiagram
         guid CategoryId FK
         string Name
         decimal DefaultPrice
+        int EstimatedDurationMinutes
+        bool IsActive
     }
     PART {
         guid Id PK

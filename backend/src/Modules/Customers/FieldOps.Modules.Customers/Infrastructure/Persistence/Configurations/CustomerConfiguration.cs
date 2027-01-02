@@ -21,8 +21,6 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(customer => customer.Email).HasMaxLength(Customer.EmailMaxLength);
         builder.Property(customer => customer.Version).IsRowVersion();
 
-        // Default list order and name search within a tenant. Phone numbers are matched anywhere in the
-        // number (with or without a country code), which an index cannot seek; a tenant's customers are scanned.
         // Customers and sites are never deleted, so a delete must never cascade.
         builder.HasMany(customer => customer.Sites)
             .WithOne()
@@ -30,6 +28,8 @@ internal sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
             .OnDelete(DeleteBehavior.Restrict);
         builder.Navigation(customer => customer.Sites).HasField("_sites");
 
+        // Default list order and name search within a tenant. Phone numbers are matched anywhere in the
+        // number (with or without a country code), which an index cannot seek; a tenant's customers are scanned.
         builder.HasIndex(customer => new { customer.TenantId, customer.Name });
         builder.HasIndex(customer => new { customer.TenantId, customer.SearchName });
     }

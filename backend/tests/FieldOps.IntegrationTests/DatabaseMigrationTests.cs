@@ -10,7 +10,7 @@ public sealed class DatabaseMigrationTests(FieldOpsApiFactory factory)
 
     [Fact]
     public void EveryModuleWithTablesIsDiscovered() =>
-        Assert.Equal(["CustomersModuleDbContext", "IdentityModuleDbContext"], ModuleAssemblies.DbContextTypes.Select(type => type.Name));
+        Assert.Equal(["CustomersModuleDbContext", "IdentityModuleDbContext", "OperationsModuleDbContext"], ModuleAssemblies.DbContextTypes.Select(type => type.Name));
 
     [Theory]
     [MemberData(nameof(ModuleDbContexts))]

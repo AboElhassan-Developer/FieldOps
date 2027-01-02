@@ -90,8 +90,10 @@ dotnet tool restore
 dotnet user-secrets set "ConnectionStrings:FieldOps" "Server=<your-server>;Database=FieldOps;Trusted_Connection=True;TrustServerCertificate=True" --project src/FieldOps.Api
 dotnet user-secrets set "Jwt:SigningKey" "<random-value-of-at-least-32-characters>" --project src/FieldOps.Api
 
-# 3. Create or update the database schema
+# 3. Create or update the database schema (each module has its own migrations)
 dotnet ef database update --project src/Modules/Identity/FieldOps.Modules.Identity --startup-project src/FieldOps.Api --context IdentityModuleDbContext
+dotnet ef database update --project src/Modules/Customers/FieldOps.Modules.Customers --startup-project src/FieldOps.Api --context CustomersModuleDbContext
+dotnet ef database update --project src/Modules/Operations/FieldOps.Modules.Operations --startup-project src/FieldOps.Api --context OperationsModuleDbContext
 
 # 4. Run the API
 dotnet run --project src/FieldOps.Api

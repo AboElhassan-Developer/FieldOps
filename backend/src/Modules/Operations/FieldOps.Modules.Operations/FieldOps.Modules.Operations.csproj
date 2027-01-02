@@ -1,5 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\..\FieldOps.SharedKernel\FieldOps.SharedKernel.csproj" />
-    <ProjectReference Include="..\FieldOps.Modules.Operations.Contracts\FieldOps.Modules.Operations.Contracts.csproj" />  </ItemGroup>
+    <ProjectReference Include="..\FieldOps.Modules.Operations.Contracts\FieldOps.Modules.Operations.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\FieldOps.Modules.Identity.Contracts\FieldOps.Modules.Identity.Contracts.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="The service category was not found." xml:space="preserve">
+    <value>تصنيف الخدمة غير موجود.</value>
+  </data>
+  <data name="A service category with this name already exists. Reactivate it if it is inactive." xml:space="preserve">
+    <value>يوجد تصنيف خدمات بهذا الاسم بالفعل. أعد تفعيله إن كان موقوفًا.</value>
+  </data>
+  <data name="Deactivate the services in this category first." xml:space="preserve">
+    <value>أوقف الخدمات التابعة لهذا التصنيف أولًا.</value>
+  </data>
+  <data name="The service category is inactive. Reactivate it first." xml:space="preserve">
+    <value>تصنيف الخدمة موقوف. أعد تفعيله أولًا.</value>
+  </data>
+  <data name="The service category was changed by someone else. Reload it and try again." xml:space="preserve">
+    <value>عدّل مستخدم آخر هذا التصنيف. أعد تحميله وحاول مرة أخرى.</value>
+  </data>
+  <data name="The service was not found." xml:space="preserve">
+    <value>الخدمة غير موجودة.</value>
+  </data>
+  <data name="A service with this name already exists in this category. Reactivate it if it is inactive." xml:space="preserve">
+    <value>توجد خدمة بهذا الاسم في هذا التصنيف بالفعل. أعد تفعيلها إن كانت موقوفة.</value>
+  </data>
+  <data name="The service was changed by someone else. Reload it and try again." xml:space="preserve">
+    <value>عدّل مستخدم آخر هذه الخدمة. أعد تحميلها وحاول مرة أخرى.</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>البحث</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>التصنيف</value>
+  </data>
+  <data name="Default price" xml:space="preserve">
+    <value>السعر الافتراضي</value>
+  </data>
+  <data name="Estimated duration (minutes)" xml:space="preserve">
+    <value>المدة المتوقعة (بالدقائق)</value>
+  </data>
+</root>
