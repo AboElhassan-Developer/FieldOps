@@ -1,6 +1,7 @@
 using FieldOps.Modules.Customers.Domain;
 using FieldOps.Modules.Customers.Infrastructure.Persistence;
 using FieldOps.SharedKernel.Paging;
+using FieldOps.SharedKernel.Persistence;
 using FieldOps.SharedKernel.Results;
 using FieldOps.SharedKernel.Text;
 using Microsoft.EntityFrameworkCore;

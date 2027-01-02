@@ -114,9 +114,10 @@ Generate an idempotent script (safe to run more than once; it applies only missi
 ```bash
 dotnet ef migrations script --idempotent   --project src/Modules/Identity/FieldOps.Modules.Identity   --startup-project src/FieldOps.Api   --context IdentityModuleDbContext   --output identity-migrations.sql
 dotnet ef migrations script --idempotent   --project src/Modules/Customers/FieldOps.Modules.Customers   --startup-project src/FieldOps.Api   --context CustomersModuleDbContext   --output customers-migrations.sql
+dotnet ef migrations script --idempotent   --project src/Modules/Operations/FieldOps.Modules.Operations   --startup-project src/FieldOps.Api   --context OperationsModuleDbContext   --output operations-migrations.sql
 ```
 
-Generating a script needs the application's configuration to build the host; placeholder values are enough, because no database is contacted. Each module DbContext has its own script and keeps its migration history in its own schema (`[identity].[__EFMigrationsHistory]`, `[customers].[__EFMigrationsHistory]`), so the scripts are independent and can run in any order. Run every module's script on each deployment; scripts with nothing to apply change nothing.
+Generating a script needs the application's configuration to build the host; placeholder values are enough, because no database is contacted. Each module DbContext has its own script and keeps its migration history in its own schema (`[identity].[__EFMigrationsHistory]`, `[customers].[__EFMigrationsHistory]`, `[operations].[__EFMigrationsHistory]`), so the scripts are independent and can run in any order. Run every module's script on each deployment; scripts with nothing to apply change nothing.
 
 SQL Server compiles each batch before running it, and the script puts each migration in one batch. Custom SQL in a migration (`migrationBuilder.Sql`) that uses a column or table created earlier in the same migration must therefore be wrapped in `EXEC(N'...')`. Integration tests find every module DbContext and run its idempotent script batch by batch on an empty database, twice, so such mistakes fail CI.
 

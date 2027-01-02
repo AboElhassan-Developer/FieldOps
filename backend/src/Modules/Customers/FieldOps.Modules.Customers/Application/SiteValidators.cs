@@ -1,5 +1,6 @@
 using FieldOps.Modules.Customers.Domain;
 using FieldOps.Modules.Customers.Resources;
+using FieldOps.SharedKernel.Validation;
 using FluentValidation;
 using Microsoft.Extensions.Localization;
 
@@ -34,6 +35,6 @@ internal sealed class UpdateSiteRequestValidator : AbstractValidator<UpdateSiteR
     public UpdateSiteRequestValidator(IStringLocalizer<CustomersMessages> localizer)
     {
         Include(new SiteDetailsValidator(localizer));
-        RuleFor(request => request.Version).Version(localizer);
+        RuleFor(request => request.Version).RowVersion();
     }
 }

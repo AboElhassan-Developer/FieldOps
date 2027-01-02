@@ -57,6 +57,9 @@
   <data name="Change your temporary password to continue." xml:space="preserve">
     <value>غيّر كلمة المرور المؤقتة للمتابعة.</value>
   </data>
+  <data name="The version is missing or not valid. Reload and try again." xml:space="preserve">
+    <value>رقم الإصدار مفقود أو غير صالح. أعد التحميل وحاول مرة أخرى.</value>
+  </data>
   <data name="Page" xml:space="preserve">
     <value>رقم الصفحة</value>
   </data>

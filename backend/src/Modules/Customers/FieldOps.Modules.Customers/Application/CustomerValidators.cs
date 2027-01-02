@@ -1,6 +1,7 @@
 using FieldOps.Modules.Customers.Domain;
 using FieldOps.Modules.Customers.Resources;
 using FieldOps.SharedKernel.Text;
+using FieldOps.SharedKernel.Validation;
 using FluentValidation;
 using Microsoft.Extensions.Localization;
 
@@ -47,7 +48,7 @@ internal sealed class UpdateCustomerRequestValidator : AbstractValidator<UpdateC
     {
         Include(new CustomerDetailsValidator(localizer));
 
-        RuleFor(request => request.Version).Version(localizer);
+        RuleFor(request => request.Version).RowVersion();
     }
 }
 
@@ -56,30 +57,4 @@ internal sealed class CustomerSearchRequestValidator : AbstractValidator<Custome
     public CustomerSearchRequestValidator(IStringLocalizer<CustomersMessages> localizer) =>
         RuleFor(request => request.Search).MaximumLength(CustomerSearchRequest.SearchMaxLength)
             .WithName(_ => localizer["Search"]);
-}
-
-internal static class VersionRules
-{
-    /// <summary>The <c>version</c> the client read must be sent back unchanged.</summary>
-    public static void Version<T>(this IRuleBuilder<T, string> rule, IStringLocalizer localizer) =>
-        rule.Must(RowVersion.IsValid).WithMessage("The version is missing or not valid. Reload and try again.")
-            .WithName(_ => localizer["Version"]);
-}
-
-/// <summary>The row version as sent to clients: Base64 of SQL Server's 8-byte <c>rowversion</c>.</summary>
-internal static class RowVersion
-{
-    private const int RowVersionLength = 8;
-
-    public static string ToText(byte[] version) => Convert.ToBase64String(version);
-
-    public static bool IsValid(string? text) => TryParse(text, out _);
-
-    public static bool TryParse(string? text, out byte[] version)
-    {
-        version = new byte[RowVersionLength];
-        return text is not null
-            && Convert.TryFromBase64String(text, version, out var written)
-            && written == RowVersionLength;
-    }
 }

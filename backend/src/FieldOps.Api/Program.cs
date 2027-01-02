@@ -2,6 +2,7 @@ using FieldOps.Api.Hosting;
 using FieldOps.Api.Http;
 using FieldOps.Modules.Customers;
 using FieldOps.Modules.Identity;
+using FieldOps.Modules.Operations;
 using FieldOps.SharedKernel;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Scalar.AspNetCore;
@@ -18,6 +19,7 @@ builder.Services.AddOpenApi(options => options.AddBearerSecurityScheme());
 
 builder.Services.AddIdentityModule();
 builder.Services.AddCustomersModule();
+builder.Services.AddOperationsModule();
 
 var app = builder.Build();
 
