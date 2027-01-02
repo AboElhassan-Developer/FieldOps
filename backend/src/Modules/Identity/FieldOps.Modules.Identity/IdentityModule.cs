@@ -71,6 +71,10 @@ public static class IdentityModule
             .AddPolicy(IdentityPolicies.TenantAdmin, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireRole(IdentityRoles.TenantAdmin)
+                .AddRequirements(new PasswordChangedRequirement()))
+            .AddPolicy(IdentityPolicies.TenantAdminOrDispatcher, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireRole(IdentityRoles.TenantAdmin, IdentityRoles.Dispatcher)
                 .AddRequirements(new PasswordChangedRequirement()));
 
         services.AddValidatorsFromAssembly(AssemblyReference.Assembly, includeInternalTypes: true);

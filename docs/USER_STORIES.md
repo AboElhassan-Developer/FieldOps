@@ -82,7 +82,7 @@ All stories implicitly require that users only ever see and change data belongin
 
 - Customer types: Individual or Business.
 - Name and at least one phone number are required; email is optional.
-- Customers with work orders cannot be deleted — only deactivated.
+- Customers are never deleted, only deactivated (and reactivated if needed), so their work orders and invoices keep their history. Deactivated customers stay searchable.
 
 ### US-10 Manage customer sites (M)
 **As a** Dispatcher, **I want** to record one or more service locations for a customer, **so that** technicians know where to go.
@@ -93,7 +93,8 @@ All stories implicitly require that users only ever see and change data belongin
 ### US-11 Search customers (M)
 **As a** Dispatcher, **I want** to search customers by name or phone, **so that** I can quickly find an existing customer during a call.
 
-- Results are paged and sorted by relevance/name.
+- Results are paged; names starting with the search term come first, then other matches, each sorted by name.
+- Name search ignores Arabic spelling variants (أ/إ/آ/ا, ة/ه, ى/ي), diacritics, accents and case; phone search ignores spaces, dashes and leading zeros.
 
 ---
 

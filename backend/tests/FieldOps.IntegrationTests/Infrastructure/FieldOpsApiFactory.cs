@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using FieldOps.IntegrationTests.Infrastructure;
 using FieldOps.Modules.Identity;
 using FluentValidation;
-using FieldOps.Modules.Identity.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -47,7 +46,10 @@ public sealed class FieldOpsApiFactory : WebApplicationFactory<Program>, IAsyncL
         await _sqlServer.StartAsync();
 
         await using var scope = Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>().Database.MigrateAsync();
+        foreach (var dbContextType in ModuleAssemblies.DbContextTypes)
+        {
+            await ((DbContext)scope.ServiceProvider.GetRequiredService(dbContextType)).Database.MigrateAsync();
+        }
     }
 
     public override async ValueTask DisposeAsync()

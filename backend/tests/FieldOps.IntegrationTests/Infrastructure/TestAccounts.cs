@@ -77,6 +77,26 @@ internal static class TestAccounts
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(login.TokenType, login.AccessToken);
     }
 
+    /// <summary>
+    /// Adds a member with the given role to the admin's company and returns a client signed in as that member,
+    /// with the temporary password already replaced.
+    /// </summary>
+    public static async Task<HttpClient> SignInNewMemberAsync(
+        FieldOpsApiFactory factory, HttpClient admin, string role, CancellationToken cancellationToken)
+    {
+        var email = $"member.{Guid.NewGuid():N}@example.com";
+        const string temporaryPassword = "Temp0rary";
+        using var created = await admin.PostAsJsonAsync(
+            "/api/v1/users",
+            new { fullName = $"{role} Member", email, role, temporaryPassword },
+            cancellationToken);
+        created.EnsureSuccessStatusCode();
+
+        var client = await SignInAsync(factory, email, temporaryPassword, cancellationToken);
+        await ChangePasswordAsync(client, temporaryPassword, Password, cancellationToken);
+        return client;
+    }
+
     public static Task<HttpResponseMessage> LoginAsync(
         HttpClient client, string email, string password, CancellationToken cancellationToken) =>
         client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, password), cancellationToken);

@@ -240,3 +240,31 @@ All are free and open source.
 
 **Consequences:** Services and logs stay language-neutral, and a missing translation falls back to English instead of failing. Changing an English text requires changing its resource key; the coverage test catches this for business errors. Errors from malformed JSON stay in English, since they indicate a client defect rather than a user mistake.
 
+---
+
+## ADR-020: Customer search on normalized names and phone digits
+
+**Status:** Accepted
+
+**Context:** Dispatchers search for a caller while on the phone (US-11). Arabic names are spelled inconsistently (أحمد / احمد, فاطمة / فاطمه, with or without diacritics), and phone numbers are typed with spaces, dashes, a leading zero or a country code. A plain `LIKE` on the stored text misses these customers, which leads to duplicates.
+
+**Decision:** Store a normalized copy of the name (`SearchName`) and normalize the search term with the same function; store phone numbers as digits with an optional leading `+`; match the term's digits, without leading zeros and with at least four digits, anywhere in either phone number. Names starting with the term are listed first.
+
+**Alternatives considered:** SQL Server full-text search — does not unify these Arabic spellings and adds catalog maintenance on the host. An accent-insensitive collation — ignores diacritics but not hamza forms or taa marbuta. Parsing numbers into E.164 with a phone number library — needs each company's country, which is not recorded yet.
+
+**Consequences:** Search is predictable and tested in plain .NET code. Phone matching scans a tenant's customers instead of seeking an index; a reversed-number column or full-text search can be added if volumes grow. A number stored without its country code is not found by a term that includes it.
+
+---
+
+## ADR-021: Optimistic concurrency with a row version
+
+**Status:** Accepted
+
+**Context:** Several office users edit the same records (customers now, work orders later). Without a check, the last save silently overwrites changes made in between (lost update).
+
+**Decision:** Entities edited by more than one person carry a SQL Server `rowversion`. Responses include it as `version` (Base64); updates must send the version they started from, and a mismatch returns `409 concurrency_conflict` without saving. State changes without a payload (deactivate, reactivate) need no version and also report a conflict if the row changed during the request.
+
+**Alternatives considered:** Last write wins — loses data silently. `ETag` / `If-Match` headers — standard, but less visible to API clients than a body field for the same check. Pessimistic locks — hold locks while a user is editing.
+
+**Consequences:** Clients reload and reapply their change after a conflict. An update that changes nothing does not touch the row and therefore succeeds with any valid version.
+

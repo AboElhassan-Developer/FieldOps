@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="The customer was not found." xml:space="preserve">
+    <value>العميل غير موجود.</value>
+  </data>
+  <data name="The customer was changed by someone else. Reload it and try again." xml:space="preserve">
+    <value>عدّل مستخدم آخر بيانات هذا العميل. أعد تحميلها وحاول مرة أخرى.</value>
+  </data>
+  <data name="Enter a phone number with 6 to 15 digits; spaces, '-', '(', ')' and a leading '+' are allowed." xml:space="preserve">
+    <value>أدخل رقم هاتف من 6 إلى 15 رقمًا؛ يُسمح بالمسافات و'-' و'(' و')' و'+' في البداية.</value>
+  </data>
+  <data name="The version is missing or not valid. Reload the customer and try again." xml:space="preserve">
+    <value>رقم الإصدار مفقود أو غير صالح. أعد تحميل بيانات العميل وحاول مرة أخرى.</value>
+  </data>
+  <data name="Customer type" xml:space="preserve">
+    <value>نوع العميل</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Primary phone" xml:space="preserve">
+    <value>رقم الهاتف الأساسي</value>
+  </data>
+  <data name="Secondary phone" xml:space="preserve">
+    <value>رقم الهاتف الإضافي</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>الإصدار</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>البحث</value>
+  </data>
+</root>

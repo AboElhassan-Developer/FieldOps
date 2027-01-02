@@ -69,12 +69,15 @@ Roles use Identity roles: `PlatformAdmin`, `TenantAdmin`, `Dispatcher`, `Technic
 | Id, TenantId | |
 | Type | `Individual`, `Business` |
 | Name | Required |
+| SearchName | Name normalized for search (see below); not exposed |
 | PrimaryPhone | Required |
 | SecondaryPhone, Email | Optional |
-| IsActive | |
+| IsActive | Customers are deactivated, never deleted |
+| Version | Row version for optimistic concurrency |
 
-Phone numbers are normalized before saving (digits only, with an optional leading `+`), and search input is normalized the same way, so `0100 123 4567` and `01001234567` match.
-Indexes `(TenantId, Name)`, `(TenantId, PrimaryPhone)` and `(TenantId, SecondaryPhone)` support customer search.
+Phone numbers are normalized before saving (digits only, with an optional leading `+`; Arabic-Indic digits become ASCII), so `0100 123 4567` and `01001234567` are stored the same way. They are not unique: family members and colleagues share numbers.
+Search matches part of the name or part of a phone number. Names are compared after normalization: Arabic hamza and madda forms become plain alef (and ؤ/ئ become و/ي), ة becomes ه, ى becomes ي, and diacritics, tatweel, Latin accents, case and repeated spaces are ignored. Phone search uses the digits of the term without leading zeros and needs at least four, so `0100 123` also finds `+20 100 123 4567`; a number stored without the country code is not found by a term that includes it.
+Indexes `(TenantId, Name)` and `(TenantId, SearchName)` serve listing and name search. Matching anywhere in a phone number cannot use an index; it scans one tenant's customers, which is acceptable at the expected volume.
 
 ### Site *(part of the Customer aggregate)*
 | Field | Notes |

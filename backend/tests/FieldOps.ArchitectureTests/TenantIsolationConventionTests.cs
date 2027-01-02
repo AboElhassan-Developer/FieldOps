@@ -1,7 +1,11 @@
+using System.Reflection;
+using FieldOps.Modules.Customers.Infrastructure.Persistence;
 using FieldOps.Modules.Identity.Domain;
 using FieldOps.Modules.Identity.Infrastructure.Persistence;
 using FieldOps.SharedKernel.Persistence;
+using FieldOps.SharedKernel.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FieldOps.ArchitectureTests;
 
@@ -40,10 +44,40 @@ public sealed class TenantIsolationConventionTests
             + string.Join(", ", violations));
     }
 
-    // Add each module's DbContext here when it is created.
+    // Every DbContext in a module assembly is checked, so a new module cannot be forgotten.
     private static IEnumerable<DbContext> CreateModuleDbContexts()
     {
-        yield return new IdentityModuleDbContext(
-            new DbContextOptionsBuilder<IdentityModuleDbContext>().UseSqlServer("Server=unused").Options);
+        Assembly[] moduleAssemblies =
+        [
+            Modules.Identity.AssemblyReference.Assembly,
+            Modules.Customers.AssemblyReference.Assembly,
+            Modules.Operations.AssemblyReference.Assembly,
+            Modules.Billing.AssemblyReference.Assembly,
+        ];
+
+        var dbContextTypes = moduleAssemblies
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(type => type is { IsClass: true, IsAbstract: false } && type.IsSubclassOf(typeof(DbContext)))
+            .ToList();
+        Assert.Contains(typeof(IdentityModuleDbContext), dbContextTypes);
+        Assert.Contains(typeof(CustomersModuleDbContext), dbContextTypes);
+
+        // Building the model needs no database; constructor dependencies such as the tenant context are stubs.
+        using var services = new ServiceCollection()
+            .AddSingleton<ITenantContext>(new NoTenant())
+            .BuildServiceProvider();
+
+        foreach (var type in dbContextTypes)
+        {
+            var options = (DbContextOptionsBuilder)Activator.CreateInstance(
+                typeof(DbContextOptionsBuilder<>).MakeGenericType(type))!;
+            options.UseSqlServer("Server=unused");
+            yield return (DbContext)ActivatorUtilities.CreateInstance(services, type, options.Options);
+        }
+    }
+
+    private sealed class NoTenant : ITenantContext
+    {
+        public Guid? TenantId => null;
     }
 }

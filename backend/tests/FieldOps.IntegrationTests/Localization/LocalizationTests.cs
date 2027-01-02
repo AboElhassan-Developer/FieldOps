@@ -144,7 +144,7 @@ public sealed class LocalizationTests(FieldOpsApiFactory factory)
     public void EveryBusinessError_HasArabicTranslation()
     {
         var translator = factory.Services.GetRequiredService<MessageTranslator>();
-        var errors = ModuleAssemblies
+        var errors = ModuleAssemblies.All
             .SelectMany(assembly => assembly.GetTypes())
             .SelectMany(type => type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
             .Where(field => field.FieldType == typeof(Error))
@@ -171,18 +171,6 @@ public sealed class LocalizationTests(FieldOpsApiFactory factory)
             CultureInfo.CurrentUICulture = original;
         }
     }
-
-    private static Assembly[] ModuleAssemblies =>
-    [
-        typeof(Modules.Identity.AssemblyReference).Assembly,
-        typeof(Modules.Identity.Contracts.AssemblyReference).Assembly,
-        typeof(Modules.Customers.AssemblyReference).Assembly,
-        typeof(Modules.Customers.Contracts.AssemblyReference).Assembly,
-        typeof(Modules.Operations.AssemblyReference).Assembly,
-        typeof(Modules.Operations.Contracts.AssemblyReference).Assembly,
-        typeof(Modules.Billing.AssemblyReference).Assembly,
-        typeof(Modules.Billing.Contracts.AssemblyReference).Assembly,
-    ];
 
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
